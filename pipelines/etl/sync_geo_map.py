@@ -1,7 +1,8 @@
-"""Downloads, simplifies (Douglas-Peucker), and enforces consistent GeoJSON winding for d3-geo India maps."""
+"""Downloads official Survey-of-India state boundaries from DataMeet, simplifies via RDP, and normalizes D3 winding."""
 
 from __future__ import annotations
 
+import io
 import json
 import math
 import sys
@@ -9,17 +10,22 @@ import urllib.request
 from pathlib import Path
 from typing import Any, List
 
+import shapefile
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from pipelines.config import GEO_DIR, ROOT_DIR
 
-GEOJSON_URL = "https://raw.githubusercontent.com/geohacker/india/master/state/india_state.geojson"
+SOI_BASE_URL = "https://raw.githubusercontent.com/datameet/maps/master/Survey-of-India-Index-Maps/Boundaries"
+SHP_URL = f"{SOI_BASE_URL}/India-States.shp"
+DBF_URL = f"{SOI_BASE_URL}/India-States.dbf"
+SHX_URL = f"{SOI_BASE_URL}/India-States.shx"
+
 GEO_OUT_BACKEND = GEO_DIR / "india_states.json"
 GEO_OUT_FRONTEND = ROOT_DIR / "frontend" / "src" / "data" / "india_states.json"
 
 
 def _signed_area(ring: List[List[float]]) -> float:
-    """Planar shoelace signed area: > 0 means CCW in (lon, lat), < 0 means CW in (lon, lat)."""
     area = 0.0
     n = len(ring)
     for i in range(n):
@@ -29,10 +35,9 @@ def _signed_area(ring: List[List[float]]) -> float:
     return 0.5 * area
 
 
-def _enforce_winding(ring: List[List[float]], expect_ccw: bool = True) -> List[List[float]]:
+def _enforce_winding(ring: List[List[float]], expect_ccw: bool = False) -> List[List[float]]:
     area = _signed_area(ring)
-    is_ccw = area > 0
-    if is_ccw != expect_ccw:
+    if (area > 0) != expect_ccw:
         return list(reversed(ring))
     return ring
 
@@ -68,73 +73,94 @@ def _rdp(points: List[List[float]], epsilon: float) -> List[List[float]]:
 
 def _simplify_ring(
     ring: List[List[float]],
-    epsilon: float = 0.03,
+    epsilon: float = 0.025,
     precision: int = 3,
     is_hole: bool = False,
 ) -> List[List[float]]:
-    simplified = _rdp(ring, epsilon)
-    rounded = [[round(float(x), precision), round(float(y), precision)] for x, y in simplified]
+    pts = [[float(p[0]), float(p[1])] for p in ring]
+    simplified = _rdp(pts, epsilon)
+    rounded = [[round(x, precision), round(y, precision)] for x, y in simplified]
     deduped: List[List[float]] = []
     for p in rounded:
         if not deduped or deduped[-1] != p:
             deduped.append(p)
     if len(deduped) >= 3 and deduped[0] != deduped[-1]:
         deduped.append(deduped[0])
-    if len(deduped) < 4 and len(ring) >= 4:
-        deduped = [[round(float(x), precision), round(float(y), precision)] for x, y in ring[:4]]
+    if len(deduped) < 4 and len(pts) >= 4:
+        deduped = [[round(x, precision), round(y, precision)] for x, y in pts[:4]]
         if deduped[0] != deduped[-1]:
             deduped.append(deduped[0])
     # d3-geo spherical Mercator expects CLOCKWISE exterior rings in (lon, lat) and CCW holes
     return _enforce_winding(deduped, expect_ccw=is_hole)
 
 
-def _simplify_poly(poly: List[List[List[float]]], epsilon: float = 0.03) -> List[List[List[float]]]:
+def _simplify_poly(poly: Any, epsilon: float = 0.025) -> List[List[List[float]]]:
     return [
-        _simplify_ring(ring, epsilon=epsilon, is_hole=(idx > 0))
+        _simplify_ring(list(ring), epsilon=epsilon, is_hole=(idx > 0))
         for idx, ring in enumerate(poly)
         if len(ring) >= 4
     ]
 
 
-def _ring_bbox_span(ring: List[List[float]]) -> float:
-    xs = [p[0] for p in ring]
-    ys = [p[1] for p in ring]
+def _ring_bbox_span(ring: Any) -> float:
+    xs = [float(p[0]) for p in ring]
+    ys = [float(p[1]) for p in ring]
     return max(max(xs) - min(xs), max(ys) - min(ys))
 
 
-def sync_india_geojson() -> dict:
-    """Fetches state polygons, simplifies rings, fixes winding bugs, and writes compact GeoJSON."""
-    req = urllib.request.Request(GEOJSON_URL, headers={"User-Agent": "FareSync-APIx/3.0"})
+def _download_bytes(url: str) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": "FareSync-APIx/3.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
-        raw = json.loads(resp.read().decode("utf-8"))
+        return resp.read()
+
+
+def sync_india_geojson() -> dict:
+    """Downloads official Survey-of-India Boundaries (full 37.08°N crown), simplifies, and writes JSON."""
+    shp_bytes = _download_bytes(SHP_URL)
+    dbf_bytes = _download_bytes(DBF_URL)
+    shx_bytes = _download_bytes(SHX_URL)
+
+    sf = shapefile.Reader(
+        shp=io.BytesIO(shp_bytes),
+        dbf=io.BytesIO(dbf_bytes),
+        shx=io.BytesIO(shx_bytes),
+    )
 
     clean_features: List[dict] = []
-    for feat in raw.get("features", []):
-        geom = feat.get("geometry") or {}
-        props = feat.get("properties") or {}
-        state_name = (
-            props.get("NAME_1")
-            or props.get("st_nm")
-            or props.get("name")
-            or "India"
-        )
+    max_lat = -90.0
+
+    for idx in range(len(sf)):
+        rec = sf.record(idx)
+        geom = sf.shape(idx).__geo_interface__
+        state_name = str(rec[0]).strip() if len(rec) else "India"
+        # Clean official spelling typos in legacy Census DBF
+        if state_name == "Arunanchal Pradesh":
+            state_name = "Arunachal Pradesh"
+        elif state_name == "Dadara & Nagar Havelli":
+            state_name = "Dadra & Nagar Haveli"
+
         gtype = geom.get("type")
         coords = geom.get("coordinates", [])
 
         if gtype == "Polygon":
-            simplified = _simplify_poly(coords, epsilon=0.03)
+            simplified = _simplify_poly(coords, epsilon=0.025)
+            for ring in simplified:
+                max_lat = max(max_lat, *(p[1] for p in ring))
         elif gtype == "MultiPolygon":
             kept = []
             for poly in coords:
-                if poly and len(poly[0]) >= 4 and _ring_bbox_span(poly[0]) >= 0.08:
-                    sp = _simplify_poly(poly, epsilon=0.03)
+                if poly and len(poly[0]) >= 4 and _ring_bbox_span(poly[0]) >= 0.04:
+                    sp = _simplify_poly(poly, epsilon=0.025)
                     if sp:
                         kept.append(sp)
             if not kept and coords:
-                sp = _simplify_poly(coords[0], epsilon=0.02)
+                sp = _simplify_poly(coords[0], epsilon=0.015)
                 if sp:
                     kept = [sp]
             simplified = kept
+            for poly in simplified:
+                for ring in poly:
+                    max_lat = max(max_lat, *(p[1] for p in ring))
         else:
             simplified = coords
 
@@ -146,6 +172,8 @@ def sync_india_geojson() -> dict:
             }
         )
 
+    assert max_lat >= 37.0, f"Unexpected northern India bound {max_lat}; official SOI border must reach ~37.08°N"
+
     optimized = {"type": "FeatureCollection", "features": clean_features}
     GEO_OUT_BACKEND.parent.mkdir(parents=True, exist_ok=True)
     GEO_OUT_FRONTEND.parent.mkdir(parents=True, exist_ok=True)
@@ -155,8 +183,8 @@ def sync_india_geojson() -> dict:
     GEO_OUT_FRONTEND.write_text(payload_str, encoding="utf-8")
 
     kb = round(len(payload_str.encode("utf-8")) / 1024, 1)
-    print(f"[GeoJSON ETL] Saved {len(clean_features)} states ({kb} KB simplified & D3-winding-normalized) -> {GEO_OUT_FRONTEND}")
-    return {"features": len(clean_features), "size_kb": kb}
+    print(f"[GeoJSON ETL] Saved official Survey-of-India {len(clean_features)} states ({kb} KB, max_lat={max_lat:.2f}°N) -> {GEO_OUT_FRONTEND}")
+    return {"features": len(clean_features), "size_kb": kb, "max_lat": max_lat}
 
 
 if __name__ == "__main__":
