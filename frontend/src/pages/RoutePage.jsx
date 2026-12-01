@@ -1,927 +1,404 @@
-// src/pages/RoutePage.jsx
-import { useState, useEffect } from "react"
-import { useParams, useNavigate } from "react-router-dom"
+import { useEffect, useState } from "react"
+import { useNavigate, useParams } from "react-router-dom"
 import {
-  AreaChart, Area, LineChart, Line, BarChart, Bar,
-  XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, ReferenceLine, Cell
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
 } from "recharts"
-import FareRangeChart from "../components/FareRangeChart"
-import GlassCard    from "../components/GlassCard"
-import LiveBadge    from "../components/LiveBadge"
-import Skeleton     from "../components/Skeleton"
-import FlightRow    from "../components/FlightRow"
+import { fetchRouteDetail, fetchRoutePrediction } from "../api"
 import BookingPanel from "../components/BookingPanel"
-import { fetchRouteDetail, fetchIndexHistory } from "../api"
-import { colors, glass } from "../styles/theme"
+import DataOriginBadge from "../components/DataOriginBadge"
+import FareRangeChart from "../components/FareRangeChart"
+import FlightRow from "../components/FlightRow"
+import GlassCard from "../components/GlassCard"
+import { IconSparkles } from "../components/Icons"
+import PredictionFanChart from "../components/PredictionFanChart"
+import Skeleton from "../components/Skeleton"
+import { colors, fonts, glass } from "../styles/theme"
 
-// ── Route config ──────────────────────────────────────────────────────────────
-const ROUTE_META = {
-  "DEL-BOM": { from:"Delhi", to:"Mumbai",     distance:"1,148 km", duration:"2h 10m", airports:["IGI","CSIA"] },
-  "DEL-BLR": { from:"Delhi", to:"Bengaluru",  distance:"1,740 km", duration:"2h 45m", airports:["IGI","KIA"]  },
-  "BOM-BLR": { from:"Mumbai", to:"Bengaluru", distance:"845 km",  duration:"1h 35m", airports:["CSIA","KIA"] },
-  "DEL-CCU": { from:"Delhi", to:"Kolkata",    distance:"1,305 km", duration:"2h 25m", airports:["IGI","NSCBI"]},
-  "MAA-DEL": { from:"Chennai", to:"Delhi",    distance:"1,754 km", duration:"2h 45m", airports:["MAA","IGI"]  },
-  "BLR-HYD": { from:"Bengaluru", to:"Hyderabad", distance:"500 km", duration:"1h 10m", airports:["KIA","RGI"] },
-  "BOM-HYD": { from:"Mumbai", to:"Hyderabad", distance:"620 km",  duration:"1h 25m", airports:["CSIA","RGI"] },
-  "CCU-BOM": { from:"Kolkata", to:"Mumbai",   distance:"1,660 km", duration:"2h 55m", airports:["NSCBI","CSIA"]},
-}
-
-// ── Mock data generators ──────────────────────────────────────────────────────
-function generatePriceCalendar(basefare) {
-  const days = []
-  const today = new Date()
-  for (let i = 1; i <= 45; i++) {
-    const d = new Date(today)
-    d.setDate(d.getDate() + i)
-    const dow     = d.getDay()
-    const isWknd  = dow === 0 || dow === 6
-    const factor  = isWknd ? 1.15 : 1.0
-    const advance = i <= 3  ? 1.4
-                  : i <= 7  ? 1.2
-                  : i <= 15 ? 1.0
-                  : i <= 30 ? 0.92
-                  : 0.95
-    const noise   = 0.92 + Math.random() * 0.16
-    const fare    = Math.round(basefare * factor * advance * noise)
-    days.push({
-      date:    d.toISOString().slice(0, 10),
-      display: d.toLocaleDateString("en-IN", { day:"numeric", month:"short" }),
-      day:     d.toLocaleDateString("en-IN", { weekday:"short" }),
-      fare,
-      advance: i,
-      isWknd,
-      isCheap: fare < basefare * 0.95,
-    })
-  }
-  return days
-}
-
-function generateCarrierData(basefare) {
-  return [
-    { carrier:"IndiGo",    code:"6E", fare: Math.round(basefare * 0.94),
-      share:38, ontime:87, rating:4.1 },
-    { carrier:"Air India", code:"AI", fare: Math.round(basefare * 1.08),
-      share:22, ontime:79, rating:3.9 },
-    { carrier:"Akasa",     code:"QP", fare: Math.round(basefare * 0.97),
-      share:18, ontime:91, rating:4.3 },
-    { carrier:"SpiceJet",  code:"SG", fare: Math.round(basefare * 1.03),
-      share:14, ontime:72, rating:3.6 },
-    { carrier:"Air India Express", code:"IX", fare: Math.round(basefare * 0.89),
-      share:8,  ontime:83, rating:3.8 },
-  ]
-}
-
-function generateHourlyFares(basefare) {
-  const hours = []
-  for (let h = 5; h <= 22; h++) {
-    const isPeak = (h >= 7 && h <= 9) || (h >= 17 && h <= 19)
-    const factor = isPeak ? 1.18 : h < 7 || h > 20 ? 0.88 : 1.0
-    const noise  = 0.95 + Math.random() * 0.1
-    hours.push({
-      hour:  `${String(h).padStart(2,"0")}:00`,
-      fare:  Math.round(basefare * factor * noise),
-      peak:  isPeak,
-    })
-  }
-  return hours
-}
-
-// ── Price calendar cell ───────────────────────────────────────────────────────
-function CalendarCell({ day, minFare, maxFare, onClick, selected }) {
-  const pct    = (day.fare - minFare) / (maxFare - minFare)
-  const r      = Math.round(pct * 239)
-  const g      = Math.round((1 - pct) * 185)
-  const bg     = `rgba(${r}, ${g}, 80, 0.15)`
-  const border = selected
-    ? `1px solid ${colors.blue}`
-    : `1px solid rgba(${r}, ${g}, 80, 0.25)`
-
-  return (
-    <div
-      onClick={() => onClick(day)}
-      style={{
-        background: bg, border, borderRadius: 10,
-        padding: "10px 8px", textAlign: "center",
-        cursor: "pointer", transition: "all 0.15s",
-        minWidth: 72,
-        boxShadow: selected ? `0 0 12px rgba(59,130,246,0.4)` : "none",
-      }}
-      onMouseEnter={e => e.currentTarget.style.transform = "scale(1.05)"}
-      onMouseLeave={e => e.currentTarget.style.transform = "scale(1)"}>
-      <div style={{ fontSize: 10, color: colors.textMuted }}>{day.day}</div>
-      <div style={{ fontSize: 11, color: colors.textSecondary,
-                    marginBottom: 4 }}>{day.display}</div>
-      <div style={{ fontSize: 13, fontWeight: 700,
-                    color: day.isCheap ? "#10b981" : colors.textPrimary }}>
-        ₹{(day.fare / 1000).toFixed(1)}k
-      </div>
-      {day.isCheap && (
-        <div style={{ fontSize: 9, color: "#10b981",
-                      fontWeight: 600, marginTop: 2 }}>CHEAP</div>
-      )}
-    </div>
-  )
-}
-
-// ── Carrier card ──────────────────────────────────────────────────────────────
-function CarrierCard({ carrier, cheapest, onBook }) {
-  const isCheapest = carrier.fare === cheapest
-  return (
-    <div style={{
-      ...glass.card, padding: "16px 18px",
-      borderRadius: 14, position: "relative",
-      border: isCheapest
-        ? "1px solid rgba(16,185,129,0.4)"
-        : `1px solid ${colors.glassBorder}`,
-      transition: "all 0.15s",
-    }}
-    className="glass-card">
-      {isCheapest && (
-        <div style={{
-          position: "absolute", top: -10, left: 16,
-          background: "linear-gradient(135deg, #059669, #10b981)",
-          color: "#fff", fontSize: 10, fontWeight: 700,
-          padding: "2px 10px", borderRadius: 99,
-        }}>CHEAPEST</div>
-      )}
-
-      <div style={{ display: "flex", justifyContent: "space-between",
-                    alignItems: "flex-start", marginBottom: 14 }}>
-        <div>
-          <div style={{ fontSize: 16, fontWeight: 700,
-                        color: colors.textPrimary }}>{carrier.carrier}</div>
-          <div style={{ fontSize: 12, color: colors.textMuted }}>
-            {carrier.code} · {carrier.share}% market share
-          </div>
-        </div>
-        <div style={{ textAlign: "right" }}>
-          <div style={{ fontSize: 22, fontWeight: 800,
-                        color: isCheapest ? "#10b981" : colors.textPrimary }}>
-            ₹{carrier.fare.toLocaleString("en-IN")}
-          </div>
-          <div style={{ fontSize: 11, color: colors.textMuted }}>avg base fare</div>
-        </div>
-      </div>
-
-      {/* Stats row */}
-      <div style={{ display: "flex", gap: 16, marginBottom: 14 }}>
-        {[
-          { label:"On-time", value:`${carrier.ontime}%` },
-          { label:"Rating",  value:`${carrier.rating}★` },
-          { label:"Share",   value:`${carrier.share}%`  },
-        ].map(s => (
-          <div key={s.label}>
-            <div style={{ fontSize: 10, color: colors.textMuted,
-                          textTransform: "uppercase",
-                          letterSpacing: "0.06em" }}>
-              {s.label}
-            </div>
-            <div style={{ fontSize: 14, fontWeight: 600,
-                          color: colors.textPrimary }}>
-              {s.value}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* On-time bar */}
-      <div style={{ height: 4, background: "rgba(255,255,255,0.06)",
-                    borderRadius: 2, marginBottom: 14 }}>
-        <div style={{
-          height: "100%", width: `${carrier.ontime}%`,
-          background: carrier.ontime >= 85
-            ? "linear-gradient(90deg, #059669, #10b981)"
-            : carrier.ontime >= 75
-            ? "linear-gradient(90deg, #d97706, #f59e0b)"
-            : "linear-gradient(90deg, #dc2626, #ef4444)",
-          borderRadius: 2,
-        }} />
-      </div>
-
-      <button
-        onClick={() => onBook(carrier)}
-        style={{
-          width: "100%",
-          background: isCheapest
-            ? "linear-gradient(135deg, #059669, #10b981)"
-            : "linear-gradient(135deg, #3b82f6, #1d4ed8)",
-          border: "none", borderRadius: 10,
-          color: "#fff", padding: "10px",
-          fontSize: 13, fontWeight: 600,
-          cursor: "pointer",
-          boxShadow: isCheapest
-            ? "0 4px 16px rgba(16,185,129,0.3)"
-            : "0 4px 16px rgba(59,130,246,0.3)",
-          transition: "all 0.15s",
-        }}
-        onMouseEnter={e => e.target.style.opacity = "0.9"}
-        onMouseLeave={e => e.target.style.opacity = "1"}>
-        Book on {carrier.carrier} →
-      </button>
-    </div>
-  )
-}
-
-// ── Tab button ────────────────────────────────────────────────────────────────
-function Tab({ label, active, onClick }) {
-  return (
-    <button onClick={onClick} style={{
-      padding: "8px 18px", borderRadius: 8,
-      border: "none", cursor: "pointer",
-      fontSize: 13, fontWeight: 500,
-      background: active
-        ? "linear-gradient(135deg, #3b82f6, #1d4ed8)"
-        : "rgba(255,255,255,0.05)",
-      color: active ? "#fff" : colors.textSecondary,
-      boxShadow: active ? "0 4px 12px rgba(59,130,246,0.3)" : "none",
-      transition: "all 0.15s", whiteSpace: "nowrap",
-    }}>
-      {label}
-    </button>
-  )
-}
-
-// ── Main component ────────────────────────────────────────────────────────────
 export default function RoutePage() {
-  const { id }      = useParams()
-  const navigate    = useNavigate()
-  const [loading,   setLoading]   = useState(true)
-  const [detail,    setDetail]    = useState(null)
-  const [tab,       setTab]       = useState("overview")
-  const [selDate,   setSelDate]   = useState(null)
-  const [booking,   setBooking]   = useState(null)
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const [from, to] = (id || "DEL-BOM").toUpperCase().split("-")
 
-  const meta       = ROUTE_META[id] ?? ROUTE_META["DEL-BOM"]
-  const [from, to] = (id ?? "DEL-BOM").split("-")
-  const basefare   = detail?.lead_time_curve?.[1]?.avg_fare ?? 4200
-
-  // Generated data
-  const calendar   = generatePriceCalendar(basefare)
-  const carriers   = generateCarrierData(basefare)
-  const hourly     = generateHourlyFares(basefare)
-  const cheapCarrier = Math.min(...carriers.map(c => c.fare))
-  const minFare    = Math.min(...calendar.map(d => d.fare))
-  const maxFare    = Math.max(...calendar.map(d => d.fare))
-  const cheapDays  = calendar.filter(d => d.isCheap)
+  const [loading, setLoading] = useState(true)
+  const [detail, setDetail] = useState(null)
+  const [oracle, setOracle] = useState(null)
+  const [tab, setTab] = useState("overview")
+  const [selectedDay, setSelectedDay] = useState(null)
+  const [booking, setBooking] = useState(null)
 
   useEffect(() => {
     setLoading(true)
-    fetchRouteDetail(from, to)
-      .then(setDetail)
-      .catch(console.error)
+    Promise.allSettled([fetchRouteDetail(from, to), fetchRoutePrediction(from, to)])
+      .then(([dRes, oRes]) => {
+        if (dRes.status === "fulfilled") setDetail(dRes.value)
+        if (oRes.status === "fulfilled") setOracle(oRes.value)
+      })
       .finally(() => setLoading(false))
-  }, [id])
+  }, [from, to])
 
-  // ── Savings calculation ───────────────────────────────────────────────────
-  const t1fare  = detail?.lead_time_curve?.find(l => l.advance_days === 1)?.avg_fare
-  const t15fare = detail?.lead_time_curve?.find(l => l.advance_days === 15)?.avg_fare
-  const savings = t1fare && t15fare
-    ? Math.round(((t1fare - t15fare) / t1fare) * 100) : 0
+  const curve = detail?.lead_time_curve || []
+  const t1 = curve.find((c) => c.advance_days === 1)?.avg_fare
+  const t7 = curve.find((c) => c.advance_days === 7)?.avg_fare
+  const t15 = curve.find((c) => c.advance_days === 15)?.avg_fare
+  const savingsPct = t1 && t15 ? Math.round(((t1 - t15) / t1) * 100) : 0
+
+  const calendar = detail?.price_calendar || []
+  const minCal = calendar.length ? Math.min(...calendar.map((c) => c.fare)) : 0
+  const maxCal = calendar.length ? Math.max(...calendar.map((c) => c.fare)) : 1
+
+  const carriers = detail?.carrier_summary || []
+  const cheapestCarrierFare = carriers.length ? Math.min(...carriers.map((c) => c.avg_fare)) : t7
 
   return (
-    <div style={{ maxWidth: 1200, margin: "0 auto",
-                  padding: "40px 20px 80px" }}>
+    <div className="page-container" style={{ maxWidth: 1280, margin: "0 auto", padding: "32px 20px 80px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18, flexWrap: "wrap", gap: 10 }}>
+        <button
+          onClick={() => navigate("/routes")}
+          style={{
+            background: "rgba(255,255,255,0.04)",
+            border: `1px solid ${colors.borderStrong}`,
+            borderRadius: 9,
+            color: colors.textSecondary,
+            padding: "7px 14px",
+            cursor: "pointer",
+            fontSize: 12.5,
+          }}
+        >
+          ← All Corridors
+        </button>
+        <button
+          onClick={() => navigate(`/compare?a=${from}-${to}`)}
+          style={{
+            background: "rgba(56,189,248,0.12)",
+            border: "1px solid rgba(56,189,248,0.3)",
+            borderRadius: 9,
+            color: colors.blue,
+            padding: "7px 14px",
+            cursor: "pointer",
+            fontSize: 12.5,
+            fontWeight: 600,
+          }}
+        >
+          Compare with Another Route →
+        </button>
+      </div>
 
-      {/* ── Back button ──────────────────────────────────────────────────── */}
-      <button
-        onClick={() => navigate("/routes")}
-        style={{
-          background: "rgba(255,255,255,0.05)",
-          border: `1px solid ${colors.border}`,
-          borderRadius: 8, color: colors.textSecondary,
-          padding: "8px 16px", cursor: "pointer",
-          fontSize: 13, marginBottom: 24,
-          display: "flex", alignItems: "center", gap: 8,
-        }}>
-        ← Back to routes
-      </button>
-
-      {/* ── Hero header ──────────────────────────────────────────────────── */}
-      <GlassCard style={{ marginBottom: 24, padding: 28 }}>
-        <div style={{ display: "flex", justifyContent: "space-between",
-                      alignItems: "flex-start", flexWrap: "wrap", gap: 20 }}>
+      {/* Hero Route Banner */}
+      <GlassCard padding={24} style={{ marginBottom: 20 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 20 }}>
           <div>
-            <div style={{ display: "flex", alignItems: "center",
-                          gap: 12, marginBottom: 12 }}>
-              <h1 style={{
-                fontSize: 36, fontWeight: 900, letterSpacing: "-1px",
-                background: "linear-gradient(135deg, #f0f4ff, #60a5fa)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
+              <h1 style={{ fontFamily: fonts.mono, fontSize: "clamp(26px, 4vw, 38px)", fontWeight: 800, color: colors.textPrimary, letterSpacing: "-0.03em" }}>
                 {from} → {to}
               </h1>
-              <LiveBadge />
+              <DataOriginBadge origin={detail?.data_origin || "historical"} />
             </div>
-            <div style={{ fontSize: 16, color: colors.textSecondary,
-                          marginBottom: 8 }}>
-              {meta.from} → {meta.to}
+            <div style={{ fontSize: 15, color: colors.textSecondary, marginBottom: 14 }}>
+              {detail?.name || `${from} → ${to}`} · {detail?.region || "India"}
             </div>
-            <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: 22, flexWrap: "wrap" }}>
               {[
-                { label:"Distance",  value: meta.distance },
-                { label:"Duration",  value: meta.duration },
-                { label:"Airports",  value: meta.airports.join(" · ") },
-                { label:"Weight",    value: `${detail?.weight ?? "—"}%` },
-              ].map(item => (
-                <div key={item.label}>
-                  <div style={{ fontSize: 10, color: colors.textMuted,
-                                textTransform: "uppercase",
-                                letterSpacing: "0.07em" }}>
-                    {item.label}
-                  </div>
-                  <div style={{ fontSize: 13, fontWeight: 600,
-                                color: colors.textPrimary }}>
-                    {item.value}
-                  </div>
+                { label: "Distance", value: detail?.distance_km ? `${detail.distance_km.toLocaleString()} km` : "—" },
+                { label: "CPI Weight", value: `${detail?.weight ?? 0}%` },
+                { label: "Total Samples", value: (detail?.recent_count ?? 0).toLocaleString() },
+                { label: "Live Scrapes", value: (detail?.live_count ?? 0).toLocaleString() },
+              ].map((m) => (
+                <div key={m.label}>
+                  <div style={{ fontFamily: fonts.mono, fontSize: 9, color: colors.textMuted, textTransform: "uppercase" }}>{m.label}</div>
+                  <div style={{ fontFamily: fonts.mono, fontSize: 14, fontWeight: 700, color: colors.textPrimary }}>{m.value}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Quick stats */}
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             {[
-              { label:"Cheapest carrier",
-                value: `₹${cheapCarrier.toLocaleString("en-IN")}`,
-                color: colors.green },
-              { label:"Last-minute",
-                value: t1fare ? `₹${t1fare.toLocaleString("en-IN")}` : "—",
-                color: colors.red },
-              { label:"Book T+15 save",
-                value: `${savings}%`, color: colors.blue },
-            ].map(s => (
-              <div key={s.label} style={{
-                ...glass.subtle, padding: "14px 20px",
-                borderRadius: 12, textAlign: "center",
-              }}>
-                <div style={{ fontSize: 10, color: colors.textMuted,
-                              textTransform: "uppercase",
-                              letterSpacing: "0.06em",
-                              marginBottom: 6 }}>
-                  {s.label}
-                </div>
-                <div style={{ fontSize: 22, fontWeight: 800,
-                              color: s.color }}>
-                  {s.value}
-                </div>
+              { label: "T+7 Base Avg", value: t7 ? `₹${t7.toLocaleString("en-IN")}` : "—", color: colors.blue },
+              { label: "Last-Minute T+1", value: t1 ? `₹${t1.toLocaleString("en-IN")}` : "—", color: colors.red },
+              { label: "T+15 Saving", value: `${savingsPct}%`, color: colors.green },
+            ].map((s) => (
+              <div key={s.label} style={{ ...glass.subtle, padding: "12px 18px", minWidth: 120, textAlign: "center" }}>
+                <div style={{ fontFamily: fonts.mono, fontSize: 9, color: colors.textMuted, textTransform: "uppercase", marginBottom: 4 }}>{s.label}</div>
+                <div style={{ fontFamily: fonts.mono, fontSize: 20, fontWeight: 700, color: s.color }}>{s.value}</div>
               </div>
             ))}
           </div>
         </div>
       </GlassCard>
 
-      {/* ── Tabs ─────────────────────────────────────────────────────────── */}
-            <div style={{ display:"flex", gap:8, marginBottom:24,
-                    flexWrap:"wrap", overflowX:"auto",
-                    paddingBottom:4 }}>
+      {/* Tabs */}
+      <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
         {[
-          { key:"overview",  label:"Overview"       },
-          { key:"calendar",  label:"Price Calendar" },
-          { key:"carriers",  label:"All Carriers"   },
-          { key:"timing",    label:"Best Time"      },
-          { key:"history",   label:"History"        },
-        ].map(t => (
-          <Tab key={t.key} label={t.label}
-               active={tab === t.key}
-               onClick={() => setTab(t.key)} />
+          { k: "overview", label: "Overview & AI Oracle" },
+          { k: "calendar", label: "45-Day Price Calendar" },
+          { k: "carriers", label: "Carrier Breakdown" },
+          { k: "history",  label: "Historical Trend" },
+        ].map((t) => (
+          <button
+            key={t.k}
+            onClick={() => setTab(t.k)}
+            style={{
+              padding: "8px 16px",
+              borderRadius: 9,
+              border: `1px solid ${tab === t.k ? colors.blue : colors.border}`,
+              background: tab === t.k ? "rgba(56, 189, 248, 0.14)" : "rgba(255,255,255,0.03)",
+              color: tab === t.k ? colors.blue : colors.textSecondary,
+              fontSize: 12.5,
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            {t.label}
+          </button>
         ))}
       </div>
 
-      {/* ── Tab: Overview ────────────────────────────────────────────────── */}
-      {tab === "overview" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-
-          {/* Lead time curve */}
-          <GlassCard>
-            <div style={{ fontSize: 16, fontWeight: 700,
-                          color: colors.textPrimary, marginBottom: 6 }}>
-              Lead-time Elasticity Curve
-            </div>
-            <div style={{ fontSize: 12, color: colors.textSecondary,
-                          marginBottom: 20 }}>
-              How base fare changes with advance booking ·
-              T+1 = last minute · T+45 = 6 weeks ahead
-            </div>
-            {loading ? <Skeleton h={260} radius={8} /> : (
-              <ResponsiveContainer width="100%" height={260}>
-                <AreaChart
-                  data={detail?.lead_time_curve ?? []}
-                  margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="ltGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%"  stopColor={colors.blue} stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor={colors.blue} stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3"
-                                 stroke="rgba(255,255,255,0.04)" />
-                  <XAxis dataKey="advance_days"
-                         tickFormatter={v => `T+${v}`}
-                         tick={{ fontSize: 11, fill: colors.textMuted }}
-                         axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 11, fill: colors.textMuted }}
-                         tickFormatter={v => `₹${(v/1000).toFixed(1)}k`}
-                         axisLine={false} tickLine={false} />
-                  <Tooltip
-                    formatter={(v, n) => [`₹${v?.toLocaleString("en-IN")}`, n]}
-                    labelFormatter={l => `T+${l} days advance`}
-                    contentStyle={{
-                      ...glass.strong, border: "none",
-                      borderRadius: 12,
-                    }}
-                  />
-                  <Area type="monotone" dataKey="avg_fare" name="Avg fare"
-                        stroke={colors.blue} strokeWidth={2.5}
-                        fill="url(#ltGrad)"
-                        dot={{ r: 5, fill: colors.blue,
-                               strokeWidth: 2, stroke: "#0d1528" }} />
-                  <Line type="monotone" dataKey="min_fare" name="Min fare"
-                        stroke={colors.green} strokeWidth={1.5}
-                        strokeDasharray="4 4" dot={false} />
-                  <Line type="monotone" dataKey="max_fare" name="Max fare"
-                        stroke={colors.red} strokeWidth={1.5}
-                        strokeDasharray="4 4" dot={false} />
-                </AreaChart>
-              </ResponsiveContainer>
-            )}
-
-            {/* Insight box */}
-            {!loading && savings > 0 && (
-              <div style={{
-                marginTop: 16, padding: "14px 18px",
-                background: "rgba(16,185,129,0.08)",
-                border: "1px solid rgba(16,185,129,0.2)",
-                borderRadius: 10,
-                display: "flex", alignItems: "center",
-                gap: 12,
-              }}>
-                <span style={{ fontSize: 20 }}>💡</span>
-                <div>
-                  <div style={{ fontSize: 13, fontWeight: 600,
-                                color: "#10b981" }}>
-                    Book 15 days ahead and save {savings}%
-                  </div>
-                  <div style={{ fontSize: 12, color: colors.textSecondary }}>
-                    vs buying last minute (T+1).
-                    Sweet spot is T+15 for this route.
-                  </div>
-                </div>
-              </div>
-            )}
-          </GlassCard>
-
-          {/* Top flights today */}
-          <GlassCard>
-            <div style={{ fontSize: 16, fontWeight: 700,
-                          color: colors.textPrimary, marginBottom: 6 }}>
-              Today's Best Fares
-            </div>
-            <div style={{ fontSize: 12, color: colors.textSecondary,
-                          marginBottom: 20 }}>
-              Sorted by price · Click Book Now to open airline
-            </div>
-            <div style={{ display: "flex",
-                          flexDirection: "column", gap: 10 }}>
-              {carriers
-                .sort((a,b) => a.fare - b.fare)
-                .map((c, i) => (
-                  <FlightRow key={i}
-                    flight={{
-                      carrier:      c.carrier,
-                      flight_number: `${c.code}-${100 + i * 101}`,
-                      departure_time: ["06:00","08:30","11:00","14:30","18:00"][i],
-                      arrival_time: ["08:10","10:45","13:15","16:40","20:10"][i],
-                      duration:     meta.duration,
-                      total_fare:   Math.round(c.fare * 1.18),
-                      base_fare:    c.fare,
-                      taxes:        Math.round(c.fare * 0.18),
-                      origin:       from,
-                      destination:  to,
-                      travel_date:  new Date(Date.now()+86400000)
-                                      .toISOString().slice(0,10),
-                      fare_class:   "Economy",
-                    }}
-                    onBook={f => setBooking(f)}
-                  />
-                ))}
-            </div>
-          </GlassCard>
-        </div>
-      )}
-
-      {/* ── Tab: Price Calendar ───────────────────────────────────────────── */}
-      {tab === "calendar" && (
-        <GlassCard>
-          <div style={{ display: "flex", justifyContent: "space-between",
-                        alignItems: "flex-start", marginBottom: 20,
-                        flexWrap: "wrap", gap: 12 }}>
-            <div>
-              <div style={{ fontSize: 16, fontWeight: 700,
-                            color: colors.textPrimary }}>
-                Price Calendar — Next 45 Days
-              </div>
-              <div style={{ fontSize: 12, color: colors.textSecondary,
-                            marginTop: 4 }}>
-                Green = cheapest days · Click any date to see fares
-              </div>
-            </div>
-            <div style={{ display: "flex", gap: 16, fontSize: 12,
-                          color: colors.textSecondary }}>
-              <span>
-                🟢 Min ₹{minFare.toLocaleString("en-IN")}
-              </span>
-              <span>
-                🔴 Max ₹{maxFare.toLocaleString("en-IN")}
-              </span>
-              <span>
-                💚 {cheapDays.length} cheap days
-              </span>
-            </div>
-          </div>
-
-          {/* Calendar grid */}
-          <div style={{ display: "flex", flexWrap: "wrap",
-                        gap: 8, marginBottom: 24 }}>
-            {calendar.map((day, i) => (
-              <CalendarCell key={i} day={day}
-                minFare={minFare} maxFare={maxFare}
-                selected={selDate?.date === day.date}
-                onClick={setSelDate} />
-            ))}
-          </div>
-
-          {/* Selected date detail */}
-          {selDate && (
-            <div style={{
-              padding: 20,
-              background: "rgba(59,130,246,0.08)",
-              border: "1px solid rgba(59,130,246,0.2)",
-              borderRadius: 14,
-            }}>
-              <div style={{ fontSize: 15, fontWeight: 700,
-                            color: colors.textPrimary, marginBottom: 12 }}>
-                {selDate.display} ({selDate.day})
-              </div>
-              <div style={{ display: "flex", gap: 24,
-                            flexWrap: "wrap", marginBottom: 16 }}>
-                {[
-                  { label:"Estimated fare", value:`₹${selDate.fare.toLocaleString("en-IN")}` },
-                  { label:"Advance",        value:`T+${selDate.advance} days` },
-                  { label:"Day type",       value: selDate.isWknd ? "Weekend" : "Weekday" },
-                  { label:"Price level",    value: selDate.isCheap ? "🟢 Cheap" : "Normal" },
-                ].map(s => (
-                  <div key={s.label}>
-                    <div style={{ fontSize: 10, color: colors.textMuted,
-                                  textTransform: "uppercase",
-                                  letterSpacing: "0.06em" }}>
-                      {s.label}
+      {loading ? (
+        <Skeleton h={320} radius={16} />
+      ) : (
+        <>
+          {tab === "overview" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+              {oracle && (
+                <GlassCard style={{ borderLeft: `3px solid ${oracle.action === "BUY_NOW" ? colors.green : colors.amber}` }}>
+                  <div className="grid-2-col" style={{ alignItems: "center" }}>
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                        <IconSparkles size={15} color={colors.blue} />
+                        <span style={{ fontFamily: fonts.mono, fontSize: 11, fontWeight: 700, color: colors.blue }}>
+                          AI ORACLE · {oracle.action.replace("_", " ")} ({oracle.confidence_pct}%)
+                        </span>
+                      </div>
+                      <div style={{ fontFamily: fonts.display, fontSize: 19, fontWeight: 700, color: colors.textPrimary, marginBottom: 10 }}>
+                        {oracle.headline}
+                      </div>
+                      {oracle.drivers?.map((d, i) => (
+                        <div key={i} style={{ fontSize: 12.5, color: colors.textSecondary, marginBottom: 4 }}>
+                          • {d}
+                        </div>
+                      ))}
                     </div>
-                    <div style={{ fontSize: 16, fontWeight: 700,
-                                  color: colors.textPrimary }}>
-                      {s.value}
-                    </div>
+                    <PredictionFanChart series={oracle.forecast_series} height={195} />
                   </div>
-                ))}
-              </div>
-              <button
-                onClick={() => setBooking({
-                  origin: from, destination: to,
-                  total_fare: selDate.fare,
-                  base_fare: Math.round(selDate.fare * 0.82),
-                  taxes: Math.round(selDate.fare * 0.18),
-                  travel_date: selDate.date,
-                  carrier: "Best available",
-                  fare_class: "Economy",
-                })}
-                style={{
-                  background: "linear-gradient(135deg, #3b82f6, #1d4ed8)",
-                  border: "none", borderRadius: 10,
-                  color: "#fff", padding: "10px 24px",
-                  fontSize: 13, fontWeight: 600,
-                  cursor: "pointer",
-                  boxShadow: "0 4px 16px rgba(59,130,246,0.3)",
-                }}>
-                Book for {selDate.display} →
-              </button>
-            </div>
-          )}
-        </GlassCard>
-      )}
+                </GlassCard>
+              )}
 
-      {/* ── Tab: All Carriers ─────────────────────────────────────────────── */}
-      {tab === "carriers" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-                      <div style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(min(280px,100%), 1fr))",
-              gap: 16,
-            
-          }}>
-            {carriers
-              .sort((a,b) => a.fare - b.fare)
-              .map((c, i) => (
-                <CarrierCard key={i} carrier={c}
-                  cheapest={cheapCarrier}
-                  onBook={c => setBooking({
-                    carrier:     c.carrier,
-                    origin:      from,
-                    destination: to,
-                    total_fare:  Math.round(c.fare * 1.18),
-                    base_fare:   c.fare,
-                    taxes:       Math.round(c.fare * 0.18),
-                    fare_class:  "Economy",
-                    travel_date: new Date(Date.now()+86400000)
-                                   .toISOString().slice(0,10),
-                  })}
-                />
-              ))}
-          </div>
-
-          {/* Carrier comparison chart */}
-          <GlassCard>
-            <div style={{ fontSize: 15, fontWeight: 700,
-                          color: colors.textPrimary, marginBottom: 16 }}>
-              Carrier Fare Comparison
-            </div>
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={carriers}
-                margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3"
-                               stroke="rgba(255,255,255,0.04)" />
-                <XAxis dataKey="carrier"
-                       tick={{ fontSize: 11, fill: colors.textMuted }}
-                       axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: colors.textMuted }}
-                       tickFormatter={v => `₹${(v/1000).toFixed(0)}k`}
-                       axisLine={false} tickLine={false} />
-                <Tooltip
-                  formatter={v => [`₹${v.toLocaleString("en-IN")}`, "Base fare"]}
-                  contentStyle={{ ...glass.strong, borderRadius: 12, border:"none" }}
-                />
-                <Bar dataKey="fare" radius={[6,6,0,0]}>
-                  {carriers.map((c, i) => (
-                    <Cell key={i}
-                      fill={c.fare === cheapCarrier ? colors.green : colors.blue}
-                      fillOpacity={0.8} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </GlassCard>
-        </div>
-      )}
-
-      {/* ── Tab: Best Time ────────────────────────────────────────────────── */}
-      {tab === "timing" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-
-          {/* Hourly fare chart */}
-          <GlassCard>
-            <div style={{ fontSize: 16, fontWeight: 700,
-                          color: colors.textPrimary, marginBottom: 6 }}>
-              Fare by Departure Time
-            </div>
-            <div style={{ fontSize: 12, color: colors.textSecondary,
-                          marginBottom: 20 }}>
-              Early morning and late night flights are typically cheaper
-            </div>
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={hourly}
-                margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3"
-                               stroke="rgba(255,255,255,0.04)" />
-                <XAxis dataKey="hour"
-                       tick={{ fontSize: 10, fill: colors.textMuted }}
-                       axisLine={false} tickLine={false}
-                       interval={2} />
-                <YAxis tick={{ fontSize: 10, fill: colors.textMuted }}
-                       tickFormatter={v => `₹${(v/1000).toFixed(1)}k`}
-                       axisLine={false} tickLine={false} />
-                <Tooltip
-                  formatter={v => [`₹${v.toLocaleString("en-IN")}`, "Fare"]}
-                  contentStyle={{ ...glass.strong, borderRadius: 12,
-                                  border: "none" }}
-                />
-                <Bar dataKey="fare" radius={[4,4,0,0]}>
-                  {hourly.map((h, i) => (
-                    <Cell key={i}
-                      fill={h.peak ? colors.red : colors.blue}
-                      fillOpacity={h.peak ? 0.9 : 0.6} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-            <div style={{ display: "flex", gap: 16,
-                          marginTop: 12, fontSize: 12,
-                          color: colors.textSecondary }}>
-              <span style={{ display:"flex", alignItems:"center", gap:6 }}>
-                <span style={{ width:10, height:10, borderRadius:2,
-                               background: colors.red,
-                               display:"inline-block" }} />
-                Peak hours (higher fare)
-              </span>
-              <span style={{ display:"flex", alignItems:"center", gap:6 }}>
-                <span style={{ width:10, height:10, borderRadius:2,
-                               background: colors.blue,
-                               display:"inline-block" }} />
-                Off-peak (cheaper)
-              </span>
-            </div>
-          </GlassCard>
-
-          {/* Tips */}
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px,1fr))",
-            gap: 14,
-          }}>
-            {[
-              { icon:"🌙", title:"Fly early morning",
-                tip:"05:00–07:00 flights are 15-20% cheaper on average",
-                color: colors.blue },
-              { icon:"📅", title:"Book 15 days ahead",
-                tip:`Save up to ${savings}% vs last-minute booking`,
-                color: colors.green },
-              { icon:"📆", title:"Avoid weekends",
-                tip:"Weekend fares are 10-15% higher due to demand",
-                color: colors.amber },
-              { icon:"🏷", title:"Tuesday is cheapest",
-                tip:"Mid-week flights average 8% lower than Mon/Fri",
-                color: colors.purple },
-            ].map(tip => (
-              <GlassCard key={tip.title}
-                style={{ borderLeft: `3px solid ${tip.color}` }}>
-                <div style={{ fontSize: 24, marginBottom: 8 }}>
-                  {tip.icon}
+              <GlassCard>
+                <div style={{ fontFamily: fonts.display, fontSize: 16, fontWeight: 700, color: colors.textPrimary, marginBottom: 4 }}>
+                  Lead-Time Elasticity Curve
                 </div>
-                <div style={{ fontSize: 14, fontWeight: 600,
-                              color: colors.textPrimary,
-                              marginBottom: 6 }}>
-                  {tip.title}
+                <div style={{ fontSize: 12, color: colors.textSecondary, marginBottom: 16 }}>
+                  Measured average, min, and max base fares across booking horizons
                 </div>
-                <div style={{ fontSize: 12, color: colors.textSecondary,
-                              lineHeight: 1.6 }}>
-                  {tip.tip}
+                <ResponsiveContainer width="100%" height={260}>
+                  <AreaChart data={curve} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="rtCurveGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor={colors.blue} stopOpacity={0.28} />
+                        <stop offset="95%" stopColor={colors.blue} stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.07)" />
+                    <XAxis dataKey="advance_days" tickFormatter={(v) => `T+${v}`} tick={{ fontSize: 11, fill: colors.textMuted, fontFamily: fonts.mono }} axisLine={false} tickLine={false} />
+                    <YAxis tickFormatter={(v) => `₹${(v / 1000).toFixed(1)}k`} tick={{ fontSize: 10, fill: colors.textMuted, fontFamily: fonts.mono }} axisLine={false} tickLine={false} />
+                    <Tooltip formatter={(v, n) => [`₹${v?.toLocaleString("en-IN")}`, n]} labelFormatter={(l) => `T+${l} days`} contentStyle={{ ...glass.strong, borderRadius: 12, border: "none" }} />
+                    <Area type="monotone" dataKey="avg_fare" name="Avg base" stroke={colors.blue} strokeWidth={2.5} fill="url(#rtCurveGrad)" />
+                    <Line type="monotone" dataKey="min_fare" name="Min" stroke={colors.green} strokeWidth={1.5} strokeDasharray="4 4" dot={false} />
+                    <Line type="monotone" dataKey="max_fare" name="Max" stroke={colors.red} strokeWidth={1.5} strokeDasharray="4 4" dot={false} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </GlassCard>
+
+              <GlassCard>
+                <div style={{ fontFamily: fonts.display, fontSize: 16, fontWeight: 700, color: colors.textPrimary, marginBottom: 12 }}>
+                  Latest Stored Fares on {from} → {to}
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {(detail?.recent_fares || []).slice(0, 6).map((f, i) => (
+                    <FlightRow key={f.id || i} flight={f} isCheapest={i === 0} onBook={setBooking} />
+                  ))}
                 </div>
               </GlassCard>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ── Tab: History ──────────────────────────────────────────────────── */}
-      {tab === "history" && (
-        <GlassCard>
-          <div style={{ fontSize: 16, fontWeight: 700,
-                        color: colors.textPrimary, marginBottom: 6 }}>
-            Historical Fare Trend — {from} → {to}
-          </div>
-          <div style={{ fontSize: 12, color: colors.textSecondary,
-                        marginBottom: 20 }}>
-            Average base fare over time · T+7 advance window
-          </div>
-          {loading ? <Skeleton h={280} radius={8} /> : (
-            detail?.lead_time_curve?.length > 0 ? (
-              <ResponsiveContainer width="100%" height={280}>
-                <AreaChart
-                  data={detail.lead_time_curve}
-                  margin={{ top:10, right:10, left:-10, bottom:0 }}>
-                  <defs>
-                    <linearGradient id="histGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%"  stopColor={colors.purple}
-                            stopOpacity={0.3} />
-                      <stop offset="95%" stopColor={colors.purple}
-                            stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3"
-                                 stroke="rgba(255,255,255,0.04)" />
-                  <XAxis dataKey="advance_days"
-                         tickFormatter={v => `T+${v}`}
-                         tick={{ fontSize:11, fill:colors.textMuted }}
-                         axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize:10, fill:colors.textMuted }}
-                         tickFormatter={v => `₹${(v/1000).toFixed(1)}k`}
-                         axisLine={false} tickLine={false} />
-                  <Tooltip
-                    formatter={v => [`₹${v?.toLocaleString("en-IN")}`, "Avg fare"]}
-                    labelFormatter={l => `T+${l} days`}
-                    contentStyle={{ ...glass.strong, borderRadius:12,
-                                    border:"none" }}
-                  />
-                  <Area type="monotone" dataKey="avg_fare"
-                        stroke={colors.purple} strokeWidth={2.5}
-                        fill="url(#histGrad)" dot={false} />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <div style={{ height:280, display:"flex",
-                            alignItems:"center", justifyContent:"center",
-                            color: colors.textMuted }}>
-                Run the scraper to collect historical data for this route
-              </div>
-            )
+            </div>
           )}
 
-                      {/* Fare range chart */}
-            {detail?.lead_time_curve?.length > 0 && (
-              <div style={{ marginTop:24 }}>
-                <div style={{ fontSize:14, fontWeight:600,
-                              color:colors.textPrimary,
-                              marginBottom:4 }}>
-                  Fare Range Analysis
+          {tab === "calendar" && (
+            <GlassCard>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
+                <div>
+                  <div style={{ fontFamily: fonts.display, fontSize: 17, fontWeight: 700, color: colors.textPrimary }}>
+                    45-Day Deterministic Fare Calendar
+                  </div>
+                  <div style={{ fontSize: 12, color: colors.textSecondary }}>
+                    Derived from route lead-time curve + actual Supabase day-of-week seasonality (no random numbers)
+                  </div>
                 </div>
-                <div style={{ fontSize:12, color:colors.textSecondary,
-                              marginBottom:14 }}>
-                  Min · Avg · Max range per booking window
+                <div style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.textSecondary }}>
+                  Min ₹{minCal.toLocaleString("en-IN")} · Max ₹{maxCal.toLocaleString("en-IN")}
                 </div>
-                <FareRangeChart
-                  data={detail.lead_time_curve}
-                  height={220}
-                />
               </div>
-            )}
 
-          {/* Route stats table */}
-          <div style={{ marginTop: 24 }}>
-            <div style={{ fontSize: 14, fontWeight: 600,
-                          color: colors.textPrimary, marginBottom: 14 }}>
-              Lead-time Analysis
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(86px, 1fr))", gap: 8, marginBottom: 18 }}>
+                {calendar.map((day) => {
+                  const sel = selectedDay?.date === day.date
+                  return (
+                    <div
+                      key={day.date}
+                      onClick={() => setSelectedDay(day)}
+                      style={{
+                        padding: "10px 8px",
+                        borderRadius: 10,
+                        textAlign: "center",
+                        cursor: "pointer",
+                        background: day.is_cheap ? "rgba(16,185,129,0.10)" : "rgba(255,255,255,0.03)",
+                        border: `1px solid ${sel ? colors.blue : day.is_cheap ? "rgba(16,185,129,0.3)" : colors.border}`,
+                      }}
+                    >
+                      <div style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.textMuted }}>{day.day}</div>
+                      <div style={{ fontSize: 11, color: colors.textSecondary }}>{day.display}</div>
+                      <div style={{ fontFamily: fonts.mono, fontSize: 13, fontWeight: 700, color: day.is_cheap ? colors.green : colors.textPrimary, marginTop: 3 }}>
+                        ₹{day.fare.toLocaleString("en-IN")}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {selectedDay && (
+                <div style={{ padding: 16, borderRadius: 12, background: "rgba(56,189,248,0.08)", border: "1px solid rgba(56,189,248,0.25)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+                  <div>
+                    <div style={{ fontFamily: fonts.mono, fontSize: 14, fontWeight: 700, color: colors.textPrimary }}>
+                      {selectedDay.display} ({selectedDay.day}) · T+{selectedDay.advance}
+                    </div>
+                    <div style={{ fontSize: 12, color: colors.textSecondary }}>
+                      Estimated base fare: ₹{selectedDay.fare.toLocaleString("en-IN")} ({selectedDay.origin_kind.replace(/_/g, " ")})
+                    </div>
+                  </div>
+                  <button
+                    onClick={() =>
+                      setBooking({
+                        origin: from,
+                        destination: to,
+                        travel_date: selectedDay.date,
+                        base_fare: selectedDay.fare,
+                        total_fare: Math.round(selectedDay.fare * 1.18),
+                        carrier: carriers[0]?.carrier || "IndiGo",
+                      })
+                    }
+                    style={{ background: "linear-gradient(135deg, #0ea5e9, #0284c7)", border: "none", borderRadius: 9, color: "#fff", padding: "9px 18px", fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}
+                  >
+                    Book / Watch Date →
+                  </button>
+                </div>
+              )}
+            </GlassCard>
+          )}
+
+          {tab === "carriers" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(260px, 100%), 1fr))", gap: 14 }}>
+                {carriers.map((c) => {
+                  const isCheapest = c.avg_fare === cheapestCarrierFare
+                  return (
+                    <GlassCard key={c.carrier} style={{ borderTop: `2px solid ${isCheapest ? colors.green : colors.blue}` }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
+                        <div>
+                          <div style={{ fontSize: 16, fontWeight: 700, color: colors.textPrimary }}>{c.carrier}</div>
+                          <div style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.textMuted }}>
+                            {c.share_pct}% sample share · {c.count} fares
+                          </div>
+                        </div>
+                        <div style={{ fontFamily: fonts.mono, fontSize: 20, fontWeight: 700, color: isCheapest ? colors.green : colors.textPrimary }}>
+                          ₹{c.avg_fare.toLocaleString("en-IN")}
+                        </div>
+                      </div>
+                      <div style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.textSecondary, marginBottom: 14 }}>
+                        Range: ₹{c.min_fare?.toLocaleString("en-IN")} – ₹{c.max_fare?.toLocaleString("en-IN")}
+                      </div>
+                      <button
+                        onClick={() =>
+                          setBooking({
+                            origin: from,
+                            destination: to,
+                            carrier: c.carrier,
+                            base_fare: c.avg_fare,
+                            total_fare: Math.round(c.avg_fare * 1.18),
+                          })
+                        }
+                        style={{ width: "100%", padding: "9px", borderRadius: 9, border: "none", background: isCheapest ? "linear-gradient(135deg,#059669,#10b981)" : "rgba(56,189,248,0.14)", color: isCheapest ? "#fff" : colors.blue, fontWeight: 700, fontSize: 12.5, cursor: "pointer" }}
+                      >
+                        Book on {c.carrier} →
+                      </button>
+                    </GlassCard>
+                  )
+                })}
+              </div>
+
+              {carriers.length > 0 && (
+                <GlassCard>
+                  <div style={{ fontFamily: fonts.display, fontSize: 16, fontWeight: 700, color: colors.textPrimary, marginBottom: 14 }}>
+                    Observed Average Base Fare by Carrier
+                  </div>
+                  <ResponsiveContainer width="100%" height={220}>
+                    <BarChart data={carriers} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.07)" />
+                      <XAxis dataKey="carrier" tick={{ fontSize: 11, fill: colors.textMuted }} axisLine={false} tickLine={false} />
+                      <YAxis tickFormatter={(v) => `₹${(v / 1000).toFixed(1)}k`} tick={{ fontSize: 10, fill: colors.textMuted, fontFamily: fonts.mono }} axisLine={false} tickLine={false} />
+                      <Tooltip formatter={(v) => [`₹${v.toLocaleString("en-IN")}`, "Avg Base Fare"]} contentStyle={{ ...glass.strong, borderRadius: 12, border: "none" }} />
+                      <Bar dataKey="avg_fare" radius={[6, 6, 0, 0]}>
+                        {carriers.map((c, i) => (
+                          <Cell key={i} fill={c.avg_fare === cheapestCarrierFare ? colors.green : colors.blue} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </GlassCard>
+              )}
             </div>
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width:"100%", borderCollapse:"collapse",
-                              fontSize:13 }}>
-                <thead>
-                  <tr>
-                    {["Advance","Avg Fare","Min Fare",
-                      "Max Fare","Samples","vs T+1"].map(h => (
-                      <th key={h} style={{
-                        padding: "10px 14px", textAlign:"left",
-                        fontSize:11, color:colors.textMuted,
-                        textTransform:"uppercase",
-                        letterSpacing:"0.07em",
-                        borderBottom: `1px solid ${colors.border}`,
-                      }}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {(detail?.lead_time_curve ?? []).map((row, i) => {
-                    const t1 = detail?.lead_time_curve?.[0]?.avg_fare
-                    const saving = t1
-                      ? Math.round((t1 - row.avg_fare) / t1 * 100) : 0
-                    return (
-                      <tr key={i} style={{
-                        borderBottom: `1px solid ${colors.border}`,
-                      }}>
-                        <td style={{ padding:"12px 14px", fontWeight:700,
-                                     color:colors.blue,
-                                     fontFamily:"monospace" }}>
-                          T+{row.advance_days}
-                        </td>
-                        <td style={{ padding:"12px 14px", fontWeight:600,
-                                     color:colors.textPrimary }}>
-                          ₹{row.avg_fare?.toLocaleString("en-IN")}
-                        </td>
-                        <td style={{ padding:"12px 14px",
-                                     color:colors.green }}>
-                          ₹{row.min_fare?.toLocaleString("en-IN")}
-                        </td>
-                        <td style={{ padding:"12px 14px",
-                                     color:colors.red }}>
-                          ₹{row.max_fare?.toLocaleString("en-IN")}
-                        </td>
-                        <td style={{ padding:"12px 14px",
-                                     color:colors.textSecondary }}>
-                          {row.sample_count}
-                        </td>
-                        <td style={{ padding:"12px 14px" }}>
-                          <span style={{
-                            color: saving > 0 ? colors.green : colors.red,
-                            fontWeight:600,
-                          }}>
-                            {saving > 0 ? `-${saving}%` : `+${Math.abs(saving)}%`}
-                          </span>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
+          )}
+
+          {tab === "history" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+              <GlassCard>
+                <div style={{ fontFamily: fonts.display, fontSize: 16, fontWeight: 700, color: colors.textPrimary, marginBottom: 4 }}>
+                  Daily Scraped Base Fare Trend ({from} → {to})
+                </div>
+                <div style={{ fontSize: 12, color: colors.textSecondary, marginBottom: 16 }}>
+                  Historical daily mean across stored observations
+                </div>
+                <ResponsiveContainer width="100%" height={260}>
+                  <AreaChart data={detail?.daily_history || []} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.07)" />
+                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: colors.textMuted, fontFamily: fonts.mono }} axisLine={false} tickLine={false} />
+                    <YAxis tickFormatter={(v) => `₹${(v / 1000).toFixed(1)}k`} tick={{ fontSize: 10, fill: colors.textMuted, fontFamily: fonts.mono }} axisLine={false} tickLine={false} />
+                    <Tooltip formatter={(v) => [`₹${v.toLocaleString("en-IN")}`, "Daily Avg"]} contentStyle={{ ...glass.strong, borderRadius: 12, border: "none" }} />
+                    <Area type="monotone" dataKey="avg_fare" stroke={colors.purple} strokeWidth={2} fill="rgba(129,140,248,0.18)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </GlassCard>
+
+              <GlassCard>
+                <div style={{ fontFamily: fonts.display, fontSize: 16, fontWeight: 700, color: colors.textPrimary, marginBottom: 12 }}>
+                  Lead-Time Min / Avg / Max Spread
+                </div>
+                <FareRangeChart data={curve} height={240} />
+              </GlassCard>
             </div>
-          </div>
-        </GlassCard>
+          )}
+        </>
       )}
 
-      {/* ── Booking panel ─────────────────────────────────────────────────── */}
-      {booking && (
-        <BookingPanel
-          flight={booking}
-          onClose={() => setBooking(null)}
-        />
-      )}
+      {booking && <BookingPanel flight={booking} onClose={() => setBooking(null)} />}
     </div>
   )
 }

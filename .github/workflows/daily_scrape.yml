@@ -2,23 +2,50 @@ name: Daily Airfare Scrape
 
 on:
   schedule:
-    - cron: '0 18 * * *'
+    - cron: '0 18 * * *' # 11:30 PM IST daily
   workflow_dispatch:
+    inputs:
+      tier:
+        description: 'Route tier to scrape (core = 8 CPI routes, all = 20 routes)'
+        required: false
+        default: 'core'
+        type: choice
+        options:
+          - core
+          - all
+      concurrency:
+        description: 'Parallel browser tabs (1-3)'
+        required: false
+        default: '2'
 
 jobs:
   scrape-and-index:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
 
     env:
+      CI: 'true'
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4.2.2
         with:
           persist-credentials: false
+
+      - name: Validate Supabase secrets
+        run: |
+          python -c "
+          import os, sys
+          url = os.getenv('SUPABASE_URL', '')
+          key = os.getenv('SUPABASE_SERVICE_ROLE_KEY') or os.getenv('SUPABASE_KEY', '')
+          if not url or not key or 'your_supabase' in url:
+              print('ERROR: Missing SUPABASE_URL or SUPABASE_KEY / SUPABASE_SERVICE_ROLE_KEY in GitHub Secrets!')
+              sys.exit(1)
+          print('Supabase secrets verified.')
+          "
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5.6.0
@@ -35,37 +62,46 @@ jobs:
         run: |
           python -m playwright install chromium --with-deps
 
-      - name: Verify browser
+      - name: Verify headless browser
         run: |
           python -c "
           from playwright.sync_api import sync_playwright
           with sync_playwright() as p:
-              browser = p.chromium.launch(headless=True)
-              page = browser.new_page()
+              b = p.chromium.launch(headless=True)
+              page = b.new_page()
               page.goto('https://example.com')
-              print('Browser OK — title:', page.title())
-              browser.close()
+              print('Browser OK:', page.title())
+              b.close()
           "
 
-      - name: Run scraper
+      - name: Run flight fare scraper
         run: |
-          echo "Starting scrape at $(date)"
-          python scraper/run_scraper.py
-          echo "Scrape complete at $(date)"
+          TIER="${{ github.event.inputs.tier || 'core' }}"
+          CONC="${{ github.event.inputs.concurrency || '2' }}"
+          echo "Starting scrape (tier=$TIER concurrency=$CONC) at $(date -u)"
+          python scraper/run_scraper.py --tier "$TIER" --concurrency "$CONC" --fail-on-empty
 
-      - name: Calculate index
+      - name: Compute APIx & route daily rollups
         run: |
-          echo "Computing APIx at $(date)"
-          python index/calculate_index.py
-          echo "Index saved"
+          echo "Computing APIx from Supabase at $(date -u)"
+          python index/calculate_index.py --days 3
+          python index/backtest.py
 
-      - name: Print database stats
+      - name: Publish job summary & verify cloud sync
         run: |
           python -c "
-          import sys; sys.path.insert(0,'.')
-          from backend.database import get_stats_cloud
+          import os, sys
+          sys.path.insert(0, '.')
+          from backend.services.supabase_client import get_stats_cloud
           stats = get_stats_cloud()
-          print('=== SCRAPE SUMMARY ===')
-          for k,v in stats.items():
+          print('=== SUPABASE SYNC SUMMARY ===')
+          for k, v in stats.items():
               print(f'  {k}: {v}')
+          summary_path = os.getenv('GITHUB_STEP_SUMMARY')
+          if summary_path:
+              with open(summary_path, 'a', encoding='utf-8') as f:
+                  f.write('## FareSync APIx Daily Pipeline Summary\n\n')
+                  f.write('| Metric | Value |\n|---|---|\n')
+                  for k, v in stats.items():
+                      f.write(f'| `{k}` | `{v}` |\n')
           "

@@ -1,100 +1,106 @@
-# scraper/cleaner.py
-# Cleans raw fare data before saving to database
-# Removes outliers, duplicates, and unrealistic prices
+"""Data cleaning, tax decomposition, and IQR outlier detection for scraped fares."""
+
+from __future__ import annotations
 
 from datetime import datetime
+from typing import Dict, List
+
+from scraper.routes import compute_fare_breakdown, get_route_bounds
 
 
-# Realistic fare ranges per route type (in INR, base fare)
-FARE_BOUNDS = {
-    "short":  {"min": 1200,  "max": 12000},   # e.g. BLR-HYD (~1hr)
-    "medium": {"min": 1800,  "max": 20000},   # e.g. DEL-BOM (~2hr)
-    "long":   {"min": 2500,  "max": 30000},   # e.g. DEL-CCU (~2.5hr)
-}
-
-# Route classifications
-SHORT_ROUTES  = [("BLR","HYD"), ("BOM","GOI"), ("DEL","JAI")]
-LONG_ROUTES   = [("DEL","CCU"), ("BOM","CCU"), ("MAA","CCU")]
-
-
-def classify_route(origin, destination):
-    pair = (origin, destination)
-    pair_rev = (destination, origin)
-    if pair in SHORT_ROUTES or pair_rev in SHORT_ROUTES:
-        return "short"
-    if pair in LONG_ROUTES or pair_rev in LONG_ROUTES:
-        return "long"
-    return "medium"
+def _iqr_limits(values: List[int]) -> tuple[float, float] | None:
+    """Computes Tukey fence limits [Q1 - 2*IQR, Q3 + 2*IQR] for small samples."""
+    if len(values) < 5:
+        return None
+    s = sorted(values)
+    n = len(s)
+    q1 = s[n // 4]
+    q3 = s[(3 * n) // 4]
+    iqr = max(q3 - q1, 250)  # minimum spread guard to prevent narrow-sample false flags
+    return (q1 - 2.0 * iqr, q3 + 2.0 * iqr)
 
 
-def clean_fares(fares: list, origin: str, destination: str) -> list:
+def clean_fares(fares: List[Dict], origin: str, destination: str) -> List[Dict]:
     """
-    Takes raw fare list, returns cleaned list.
-    Flags outliers, removes duplicates, validates fields.
+    Validates, deduplicates, decomposes taxes, and flags statistical outliers.
     """
     if not fares:
         return []
 
-    route_type = classify_route(origin, destination)
-    bounds = FARE_BOUNDS[route_type]
+    bounds = get_route_bounds(origin, destination)
+    deduped: List[Dict] = []
+    seen_keys = set()
+    removed = 0
 
-    cleaned     = []
-    seen_keys   = set()
-    removed     = 0
-    outliers    = 0
-
-    for fare in fares:
-        # ── 1. Must have a total fare ─────────────────────────────────────────
-        total = fare.get("total_fare")
-        if not total or not isinstance(total, (int, float)):
+    for raw in fares:
+        total = raw.get("total_fare")
+        if total is None or not isinstance(total, (int, float)) or total <= 0:
             removed += 1
             continue
 
-        # ── 2. Remove duplicates keyed by carrier, travel_date, and price ─────
-        carrier = fare.get("carrier", "Unknown")
-        travel_date = fare.get("travel_date")
-        dedup_key = (carrier, travel_date, total)
+        total_int = round(float(total))
+        carrier = (raw.get("carrier") or "Unknown").strip()
+        travel_date = raw.get("travel_date")
+        fare_class = raw.get("fare_class") or "Economy"
+
+        dedup_key = (carrier.lower(), travel_date, total_int, raw.get("departure_time"))
         if dedup_key in seen_keys:
             removed += 1
             continue
         seen_keys.add(dedup_key)
 
-        # ── 3. Flag outliers (keep them but mark) ─────────────────────────────
-        base = fare.get("base_fare", round(total * 0.82))
-        if base < bounds["min"] or base > bounds["max"]:
-            fare["is_outlier"] = 1
-            outliers += 1
-        else:
-            fare["is_outlier"] = 0
+        base_fare = raw.get("base_fare")
+        taxes = raw.get("taxes")
+        if not base_fare or taxes is None:
+            base_fare, taxes = compute_fare_breakdown(total_int, origin, destination, fare_class)
 
-        # ── 4. Ensure all fields exist ────────────────────────────────────────
-        fare.setdefault("carrier",     carrier)
-        fare.setdefault("currency",    "INR")
-        fare.setdefault("fare_class",  "Economy")
-        fare.setdefault("base_fare",   round(total * 0.82))
-        fare.setdefault("taxes",       round(total * 0.18))
-        fare.setdefault("scraped_at",  datetime.now().isoformat())
+        item = {
+            **raw,
+            "origin": origin.upper(),
+            "destination": destination.upper(),
+            "carrier": carrier,
+            "total_fare": total_int,
+            "base_fare": round(float(base_fare)),
+            "taxes": round(float(taxes)),
+            "currency": raw.get("currency", "INR"),
+            "fare_class": fare_class,
+            "scraped_at": raw.get("scraped_at") or datetime.now().isoformat(),
+        }
+        deduped.append(item)
 
-        cleaned.append(fare)
-
-    print(f"[Cleaner] {origin}->{destination}: "
-          f"{len(fares)} raw -> {len(cleaned)} clean "
-          f"({removed} removed, {outliers} outliers flagged)")
-
-    return cleaned
-
-
-# ── Test directly ─────────────────────────────────────────────────────────────
-if __name__ == "__main__":
-    test_data = [
-        {"carrier": "IndiGo",    "travel_date": "2026-11-01", "total_fare": 4500, "base_fare": 3690, "taxes": 810},
-        {"carrier": "IndiGo",    "travel_date": "2026-11-01", "total_fare": 4500, "base_fare": 3690, "taxes": 810},  # duplicate
-        {"carrier": "Air India", "travel_date": "2026-11-01", "total_fare": 4500, "base_fare": 3690, "taxes": 810},  # valid different airline
-        {"total_fare": 500,  "base_fare": 410,  "taxes": 90},   # too cheap -> outlier
-        {"total_fare": 6200, "base_fare": 5084, "taxes": 1116},
-        {"total_fare": None},                                     # invalid
+    in_bound_bases = [
+        f["base_fare"]
+        for f in deduped
+        if bounds["min"] <= f["base_fare"] <= bounds["max"]
     ]
-    result = clean_fares(test_data, "DEL", "BOM")
-    print(f"\nCleaned records: {len(result)}")
-    for r in result:
-        print(f"  {r.get('carrier')}: INR {r['total_fare']:,}  outlier={r['is_outlier']}")
+    iqr_fence = _iqr_limits(in_bound_bases)
+
+    outliers = 0
+    for f in deduped:
+        base = f["base_fare"]
+        out_of_bounds = base < bounds["min"] or base > bounds["max"]
+        out_of_iqr = bool(iqr_fence and (base < iqr_fence[0] or base > iqr_fence[1]))
+        is_outlier = 1 if (out_of_bounds or out_of_iqr) else 0
+        f["is_outlier"] = is_outlier
+        if is_outlier:
+            outliers += 1
+
+    print(
+        f"[Cleaner] {origin.upper()}->{destination.upper()}: "
+        f"{len(fares)} raw -> {len(deduped)} clean "
+        f"({removed} removed, {outliers} outliers flagged)"
+    )
+    return deduped
+
+
+if __name__ == "__main__":
+    sample = [
+        {"carrier": "IndiGo", "travel_date": "2026-12-10", "total_fare": 4500},
+        {"carrier": "IndiGo", "travel_date": "2026-12-10", "total_fare": 4500},
+        {"carrier": "Air India", "travel_date": "2026-12-10", "total_fare": 4850},
+        {"carrier": "Test", "travel_date": "2026-12-10", "total_fare": 500},
+        {"carrier": "Bad", "travel_date": "2026-12-10", "total_fare": None},
+    ]
+    cleaned = clean_fares(sample, "DEL", "BOM")
+    for row in cleaned:
+        print(row["carrier"], row["total_fare"], row["base_fare"], row["taxes"], "outlier=", row["is_outlier"])

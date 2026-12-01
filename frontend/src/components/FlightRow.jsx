@@ -1,107 +1,118 @@
-// src/components/FlightRow.jsx
-import { colors, glass } from "../styles/theme"
+import { colors, fonts } from "../styles/theme"
 
-const AIRLINE_COLORS = {
-  "IndiGo":    { bg: "rgba(31,102,211,0.15)", border: "rgba(31,102,211,0.3)",  dot: "#1f66d3" },
-  "Air India": { bg: "rgba(220,38,38,0.12)",  border: "rgba(220,38,38,0.3)",   dot: "#dc2626" },
-  "Akasa":     { bg: "rgba(245,158,11,0.12)", border: "rgba(245,158,11,0.3)",  dot: "#f59e0b" },
-  "SpiceJet":  { bg: "rgba(234,88,12,0.12)",  border: "rgba(234,88,12,0.3)",   dot: "#ea580c" },
-  "Multiple":  { bg: "rgba(59,130,246,0.1)",  border: "rgba(59,130,246,0.25)", dot: "#3b82f6" },
+const AIRLINE_DOTS = {
+  "IndiGo":            "#38bdf8",
+  "Air India":         "#f43f5e",
+  "Akasa Air":         "#f59e0b",
+  "Akasa":             "#f59e0b",
+  "SpiceJet":          "#fb923c",
+  "Air India Express": "#ec4899",
+  "Vistara":           "#a78bfa",
 }
 
-export default function FlightRow({ flight, onBook }) {
-  const airline = flight.carrier || "Multiple"
-  const theme   = AIRLINE_COLORS[airline] || AIRLINE_COLORS["Multiple"]
+export default function FlightRow({ flight, onBook, isCheapest = false }) {
+  const airline = flight.carrier || "Domestic Airline"
+  const dot = AIRLINE_DOTS[airline] || colors.blue
 
   return (
-    <div style={{
-      display: "flex", alignItems: "center",
-      justifyContent: "space-between",
-      padding: "14px 18px",
-      background: theme.bg,
-      border: `1px solid ${theme.border}`,
-      borderRadius: 12, gap: 12,
-      flexWrap: "wrap",
-      transition: "transform 0.15s",
-    }}
-    className="glass-card">
-
-      {/* Airline + dot */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 120 }}>
-        <div style={{
-          width: 10, height: 10, borderRadius: "50%",
-          background: theme.dot, flexShrink: 0,
-          boxShadow: `0 0 8px ${theme.dot}`
-        }} />
+    <div
+      className="surface-card"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        padding: "14px 18px",
+        background: isCheapest ? "rgba(16, 185, 129, 0.06)" : "rgba(16, 24, 41, 0.7)",
+        border: `1px solid ${isCheapest ? "rgba(16, 185, 129, 0.3)" : colors.glassBorder}`,
+        borderRadius: 14,
+        gap: 14,
+        flexWrap: "wrap",
+      }}
+    >
+      {/* Airline + route */}
+      <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 165 }}>
+        <div
+          style={{
+            width: 4,
+            height: 34,
+            borderRadius: 99,
+            background: dot,
+            flexShrink: 0,
+          }}
+        />
         <div>
-          <div style={{ fontSize: 14, fontWeight: 600,
-                        color: colors.textPrimary }}>{airline}</div>
-          <div style={{ fontSize: 11, color: colors.textSecondary }}>
-            {flight.flight_number || "—"}
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{ fontSize: 14, fontWeight: 700, color: colors.textPrimary }}>
+              {airline}
+            </span>
+            {isCheapest && (
+              <span
+                style={{
+                  fontFamily: fonts.mono,
+                  fontSize: 9,
+                  fontWeight: 700,
+                  color: colors.green,
+                  background: "rgba(16, 185, 129, 0.14)",
+                  padding: "2px 6px",
+                  borderRadius: 99,
+                }}
+              >
+                LOWEST
+              </span>
+            )}
+          </div>
+          <div style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.textMuted, marginTop: 2 }}>
+            {flight.origin} → {flight.destination} · {flight.fare_class || "Economy"}
           </div>
         </div>
       </div>
 
-      {/* Route + times */}
-      <div style={{ display: "flex", alignItems: "center",
-                    gap: 12, flex: 1 }}>
-        <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 16, fontWeight: 700,
-                        color: colors.textPrimary }}>
-            {flight.departure_time || "--:--"}
-          </div>
-          <div style={{ fontSize: 11, color: colors.textSecondary }}>
-            {flight.origin}
-          </div>
+      {/* Advance / date info */}
+      <div style={{ flex: 1, minWidth: 130 }}>
+        <div style={{ fontFamily: fonts.mono, fontSize: 12, color: colors.textSecondary }}>
+          {flight.travel_date ? `Travel: ${flight.travel_date}` : "Scheduled"}
         </div>
-        <div style={{ textAlign: "center", flex: 1 }}>
-          <div style={{ fontSize: 11, color: colors.textMuted }}>
-            {flight.duration || "~2h"}
-          </div>
-          <div style={{ borderTop: `1px solid ${colors.border}`,
-                        margin: "4px 0" }} />
-          <div style={{ fontSize: 10, color: colors.textMuted }}>Direct</div>
-        </div>
-        <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 16, fontWeight: 700,
-                        color: colors.textPrimary }}>
-            {flight.arrival_time || "--:--"}
-          </div>
-          <div style={{ fontSize: 11, color: colors.textSecondary }}>
-            {flight.destination}
-          </div>
+        <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 2 }}>
+          {flight.advance_days ? `T+${flight.advance_days} advance window` : "Direct / Standard"} ·{" "}
+          {flight.source === "google_flights" ? "Verified Scrape" : "Historical Baseline"}
         </div>
       </div>
 
-      {/* Fare */}
-      <div style={{ textAlign: "right", minWidth: 100 }}>
-        <div style={{ fontSize: 20, fontWeight: 800,
-                      color: colors.textPrimary }}>
-          ₹{flight.total_fare?.toLocaleString("en-IN") ?? "—"}
+      {/* Pricing */}
+      <div style={{ textAlign: "right", minWidth: 110 }}>
+        <div
+          style={{
+            fontFamily: fonts.mono,
+            fontSize: 20,
+            fontWeight: 700,
+            color: isCheapest ? colors.green : colors.textPrimary,
+          }}
+        >
+          ₹{(flight.total_fare ?? Math.round((flight.base_fare || 0) * 1.18)).toLocaleString("en-IN")}
         </div>
-        <div style={{ fontSize: 11, color: colors.textSecondary }}>
-          Base ₹{flight.base_fare?.toLocaleString("en-IN") ?? "—"}
+        <div style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.textMuted }}>
+          Base ₹{(flight.base_fare || 0).toLocaleString("en-IN")} + Tax ₹{(flight.taxes || 0).toLocaleString("en-IN")}
         </div>
       </div>
 
-      {/* Book button */}
       <button
         onClick={() => onBook && onBook(flight)}
-        className="full-mobile"
         style={{
-          background: "linear-gradient(135deg, #3b82f6, #1d4ed8)",
-          border: "none", borderRadius: 10,
-          color: "#fff", padding: "10px 20px",
-          fontSize: 13, fontWeight: 600,
-          cursor: "pointer", whiteSpace: "nowrap",
-          boxShadow: "0 4px 16px rgba(59,130,246,0.35)",
+          background: isCheapest
+            ? "linear-gradient(135deg, #059669, #10b981)"
+            : "rgba(56, 189, 248, 0.14)",
+          border: `1px solid ${isCheapest ? "rgba(16,185,129,0.5)" : "rgba(56,189,248,0.3)"}`,
+          borderRadius: 10,
+          color: isCheapest ? "#fff" : colors.blue,
+          padding: "9px 16px",
+          fontSize: 12,
+          fontWeight: 700,
+          cursor: "pointer",
+          whiteSpace: "nowrap",
           transition: "all 0.15s",
         }}
-        
-      
-        onMouseEnter={e => e.target.style.transform = "scale(1.04)"}
-        onMouseLeave={e => e.target.style.transform = "scale(1)"}>
-        Book Now →
+      >
+        Book / Track →
       </button>
     </div>
   )

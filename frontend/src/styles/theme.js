@@ -1,226 +1,126 @@
-// src/styles/theme.js
-// Global design system — glassmorphism dark theme
-// Every component imports from here for consistency
+// Unified Design System Tokens — Multi-font Financial Aviation Terminal
+
+export const fonts = {
+  display: "'Syne', 'Plus Jakarta Sans', system-ui, sans-serif",
+  sans:    "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+  mono:    "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace",
+}
 
 export const colors = {
-  // Backgrounds
-  bg:           "#070d1a",       // deepest dark
-  bgSecondary:  "#0d1528",       // slightly lighter
-  bgTertiary:   "#111d35",       // card backgrounds
+  bg:            "#060911",
+  bgSecondary:   "#0b111e",
+  bgTertiary:    "#101829",
+  bgElevated:    "#151f33",
 
-  // Glass effects
-  glass:        "rgba(255,255,255,0.04)",
-  glassBorder:  "rgba(255,255,255,0.08)",
-  glassHover:   "rgba(255,255,255,0.07)",
-  glassStrong:  "rgba(255,255,255,0.09)",
+  glass:         "rgba(11, 17, 30, 0.82)",
+  glassBorder:   "rgba(148, 163, 184, 0.14)",
+  glassHover:    "rgba(21, 31, 51, 0.92)",
+  glassStrong:   "rgba(16, 24, 41, 0.96)",
 
-  // Accent colors
-  blue:         "#3b82f6",
-  blueGlow:     "rgba(59,130,246,0.15)",
-  blueDark:     "#1d4ed8",
-  cyan:         "#06b6d4",
-  cyanGlow:     "rgba(6,182,212,0.15)",
-  purple:       "#8b5cf6",
-  purpleGlow:   "rgba(139,92,246,0.15)",
-  green:        "#10b981",
-  greenGlow:    "rgba(16,185,129,0.15)",
-  red:          "#ef4444",
-  redGlow:      "rgba(239,68,68,0.15)",
-  amber:        "#f59e0b",
-  amberGlow:    "rgba(245,158,11,0.15)",
+  // Precision semantic palette (Sky / Emerald / Amber / Crimson)
+  blue:          "#38bdf8",   // Primary Aviation Signal Sky
+  blueGlow:      "rgba(56, 189, 248, 0.14)",
+  blueDark:      "#0284c7",
+  cyan:          "#22d3ee",
+  cyanGlow:      "rgba(34, 211, 238, 0.14)",
+  purple:        "#818cf8",   // Soft indigo for secondary comparison lines
+  purpleGlow:    "rgba(129, 140, 248, 0.14)",
+  green:         "#10b981",
+  greenGlow:     "rgba(16, 185, 129, 0.14)",
+  red:           "#f43f5e",
+  redGlow:       "rgba(244, 63, 94, 0.14)",
+  amber:         "#f59e0b",
+  amberGlow:     "rgba(245, 158, 11, 0.14)",
 
-  // Text
-  textPrimary:   "#f0f4ff",
-  textSecondary: "#8892a4",
-  textMuted:     "#4a5568",
-  textAccent:    "#60a5fa",
+  textPrimary:   "#f1f5f9",
+  textSecondary: "#94a3b8",
+  textMuted:     "#64748b",
+  textAccent:    "#38bdf8",
 
-  // Borders
-  border:        "rgba(255,255,255,0.06)",
-  borderStrong:  "rgba(255,255,255,0.12)",
+  border:        "rgba(148, 163, 184, 0.11)",
+  borderStrong:  "rgba(148, 163, 184, 0.22)",
 }
 
 export const glass = {
-  // Standard glass card
   card: {
-    background:   colors.glass,
-    border:       `1px solid ${colors.glassBorder}`,
-    backdropFilter: "blur(20px)",
-    WebkitBackdropFilter: "blur(20px)",
+    background: colors.glass,
+    border: `1px solid ${colors.glassBorder}`,
+    backdropFilter: "blur(18px)",
+    WebkitBackdropFilter: "blur(18px)",
     borderRadius: 16,
   },
-  // Stronger glass for hero elements
   strong: {
-    background:   colors.glassStrong,
-    border:       `1px solid ${colors.borderStrong}`,
-    backdropFilter: "blur(30px)",
-    WebkitBackdropFilter: "blur(30px)",
-    borderRadius: 20,
+    background: colors.glassStrong,
+    border: `1px solid ${colors.borderStrong}`,
+    backdropFilter: "blur(24px)",
+    WebkitBackdropFilter: "blur(24px)",
+    borderRadius: 18,
   },
-  // Subtle glass for inner elements
   subtle: {
-    background:   "rgba(255,255,255,0.02)",
-    border:       `1px solid ${colors.border}`,
-    backdropFilter: "blur(10px)",
-    WebkitBackdropFilter: "blur(10px)",
+    background: "rgba(255, 255, 255, 0.025)",
+    border: `1px solid ${colors.border}`,
     borderRadius: 12,
   },
 }
 
 export const text = {
-  hero:    { fontSize: 52, fontWeight: 800, letterSpacing: "-1.5px", lineHeight: 1.1 },
-  h1:      { fontSize: 36, fontWeight: 700, letterSpacing: "-0.8px" },
-  h2:      { fontSize: 24, fontWeight: 700, letterSpacing: "-0.5px" },
-  h3:      { fontSize: 18, fontWeight: 600, letterSpacing: "-0.3px" },
-  h4:      { fontSize: 15, fontWeight: 600 },
-  body:    { fontSize: 14, fontWeight: 400, lineHeight: 1.6 },
-  small:   { fontSize: 12, fontWeight: 400 },
-  tiny:    { fontSize: 11, fontWeight: 400, letterSpacing: "0.03em" },
-  label:   { fontSize: 11, fontWeight: 500, textTransform: "uppercase",
-             letterSpacing: "0.08em" },
-  mono:    { fontSize: 13, fontFamily: "monospace" },
-  number:  { fontSize: 32, fontWeight: 700, letterSpacing: "-1px",
-             fontVariantNumeric: "tabular-nums" },
-  bignum:  { fontSize: 48, fontWeight: 800, letterSpacing: "-2px",
-             fontVariantNumeric: "tabular-nums" },
+  hero:   { fontFamily: fonts.display, fontSize: "clamp(32px, 5vw, 56px)", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.04 },
+  h1:     { fontFamily: fonts.display, fontSize: "clamp(24px, 3.5vw, 34px)", fontWeight: 700, letterSpacing: "-0.02em" },
+  h2:     { fontFamily: fonts.display, fontSize: 22, fontWeight: 700, letterSpacing: "-0.015em" },
+  h3:     { fontFamily: fonts.sans, fontSize: 16, fontWeight: 700, letterSpacing: "-0.01em" },
+  body:   { fontFamily: fonts.sans, fontSize: 14, fontWeight: 400, lineHeight: 1.6 },
+  small:  { fontFamily: fonts.sans, fontSize: 12, fontWeight: 400 },
+  label:  { fontFamily: fonts.mono, fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.09em" },
+  mono:   { fontFamily: fonts.mono, fontSize: 13, fontVariantNumeric: "tabular-nums" },
 }
 
-export const spacing = {
-  xs:  4,
-  sm:  8,
-  md:  16,
-  lg:  24,
-  xl:  32,
-  xxl: 48,
-  section: 80,
-}
-
-export const radius = {
-  sm:   8,
-  md:   12,
-  lg:   16,
-  xl:   20,
-  xxl:  28,
-  full: 9999,
-}
+export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 }
+export const radius = { sm: 8, md: 12, lg: 16, xl: 20, full: 9999 }
 
 export const shadows = {
-  glow: (color) => `0 0 40px ${color}`,
-  glowSm: (color) => `0 0 20px ${color}`,
-  card: "0 8px 32px rgba(0,0,0,0.4)",
-  cardHover: "0 16px 48px rgba(0,0,0,0.5)",
+  glow:      (color) => `0 0 32px ${color}`,
+  card:      "0 8px 32px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04)",
+  cardHover: "0 16px 48px rgba(2, 6, 23, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
 }
 
-// Reusable component styles
 export const components = {
-  // Glass card with padding
-  card: {
-    ...glass.card,
-    padding: spacing.lg,
-    boxShadow: shadows.card,
-  },
-
-  // Label above a stat
-  statLabel: {
-    ...text.label,
-    color: colors.textSecondary,
-    marginBottom: spacing.xs,
-  },
-
-  // Big number
-  statValue: {
-    ...text.bignum,
-    color: colors.textPrimary,
-  },
-
-  // Up indicator
-  up: {
-    color: colors.green,
-    display: "flex",
-    alignItems: "center",
-    gap: 4,
-    fontSize: 13,
-    fontWeight: 600,
-  },
-
-  // Down indicator
-  down: {
-    color: colors.red,
-    display: "flex",
-    alignItems: "center",
-    gap: 4,
-    fontSize: 13,
-    fontWeight: 600,
-  },
-
-  // Live badge
   liveBadge: {
     display: "inline-flex",
     alignItems: "center",
-    gap: 6,
-    background: "rgba(16,185,129,0.15)",
-    border: "1px solid rgba(16,185,129,0.3)",
-    color: "#10b981",
-    padding: "4px 10px",
+    gap: 7,
+    background: "rgba(16, 185, 129, 0.10)",
+    border: "1px solid rgba(16, 185, 129, 0.28)",
+    color: "#34d399",
+    padding: "4px 11px",
     borderRadius: radius.full,
-    fontSize: 11,
+    fontFamily: fonts.mono,
+    fontSize: 10,
     fontWeight: 600,
-    letterSpacing: "0.06em",
+    letterSpacing: "0.08em",
     textTransform: "uppercase",
   },
-
-  // Primary button
   btnPrimary: {
-    background: "linear-gradient(135deg, #3b82f6, #1d4ed8)",
-    border: "none",
+    background: "linear-gradient(135deg, #0ea5e9, #0284c7)",
+    border: "1px solid rgba(56, 189, 248, 0.4)",
     borderRadius: radius.md,
     color: "#fff",
-    padding: "12px 24px",
-    fontSize: 14,
-    fontWeight: 600,
-    cursor: "pointer",
-    transition: "all 0.2s",
-    boxShadow: "0 4px 20px rgba(59,130,246,0.3)",
-  },
-
-  // Ghost button
-  btnGhost: {
-    background: colors.glass,
-    border: `1px solid ${colors.glassBorder}`,
-    borderRadius: radius.md,
-    color: colors.textPrimary,
-    padding: "10px 20px",
+    padding: "11px 20px",
+    fontFamily: fonts.sans,
     fontSize: 13,
-    fontWeight: 500,
+    fontWeight: 700,
     cursor: "pointer",
-    backdropFilter: "blur(10px)",
-    transition: "all 0.2s",
-  },
-
-  // Input field
-  input: {
-    background: "rgba(255,255,255,0.04)",
-    border: `1px solid ${colors.glassBorder}`,
-    borderRadius: radius.md,
-    color: colors.textPrimary,
-    padding: "12px 16px",
-    fontSize: 14,
-    outline: "none",
-    width: "100%",
-    transition: "border-color 0.2s",
+    transition: "all 0.16s ease",
+    boxShadow: "0 4px 20px rgba(14, 165, 233, 0.28)",
   },
 }
 
-// Gradient presets
 export const gradients = {
-  hero:     "linear-gradient(135deg, #070d1a 0%, #0d1528 50%, #111d35 100%)",
-  blue:     "linear-gradient(135deg, #1d4ed8, #3b82f6)",
-  cyan:     "linear-gradient(135deg, #0891b2, #06b6d4)",
-  green:    "linear-gradient(135deg, #059669, #10b981)",
-  red:      "linear-gradient(135deg, #dc2626, #ef4444)",
-  purple:   "linear-gradient(135deg, #7c3aed, #8b5cf6)",
-  amber:    "linear-gradient(135deg, #d97706, #f59e0b)",
-  mesh:     `radial-gradient(ellipse at 20% 50%, rgba(59,130,246,0.08) 0%, transparent 60%),
-             radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.06) 0%, transparent 60%),
-             radial-gradient(ellipse at 50% 80%, rgba(6,182,212,0.06) 0%, transparent 60%)`,
+  hero:   "radial-gradient(ellipse 80% 50% at 50% -10%, rgba(14, 165, 233, 0.11), transparent 70%), #060911",
+  mesh:   `radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.07) 0%, transparent 45%),
+           radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.04) 0%, transparent 40%),
+           radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.04) 0%, transparent 50%)`,
+  blue:   "linear-gradient(135deg, #0284c7, #38bdf8)",
+  green:  "linear-gradient(135deg, #059669, #10b981)",
+  red:    "linear-gradient(135deg, #e11d48, #f43f5e)",
+  amber:  "linear-gradient(135deg, #d97706, #f59e0b)",
 }
