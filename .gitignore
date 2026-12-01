@@ -3,3 +3,9 @@ venv/
 __pycache__/
 *.pyc
 .playwright/
+data/runtime/
+scraper/debug_*.png
+scraper/*_output.json
+scraper/debug_raw_page_text.txt
+frontend/dist/
+frontend/node_modules/

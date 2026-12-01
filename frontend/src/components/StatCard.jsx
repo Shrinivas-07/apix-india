@@ -1,52 +1,86 @@
-// src/components/StatCard.jsx
 import GlassCard from "./GlassCard"
 import Skeleton from "./Skeleton"
-import { colors, text } from "../styles/theme"
+import { colors, fonts } from "../styles/theme"
 
 export default function StatCard({
-  label, value, sub, subUp, accentColor = colors.blue,
-  loading, icon, glow, style = {}
+  label,
+  value,
+  sub,
+  subUp,
+  accentColor = colors.blue,
+  loading,
+  icon,
+  glow,
+  style = {},
 }) {
   return (
     <GlassCard
       glow={glow}
+      padding={18}
       style={{
         borderTop: `2px solid ${accentColor}`,
-        flex: 1, minWidth: 160, ...style
-      }}>
-      <div style={{
-        fontSize: 11, fontWeight: 500, color: colors.textSecondary,
-        textTransform: "uppercase", letterSpacing: "0.08em",
-        marginBottom: 8, display: "flex",
-        alignItems: "center", gap: 6
-      }}>
-        {icon && <span>{icon}</span>}
-        {label}
+        minWidth: 0,
+        ...style,
+      }}
+    >
+      <div
+        style={{
+          fontFamily: fonts.mono,
+          fontSize: 10,
+          fontWeight: 600,
+          color: colors.textMuted,
+          textTransform: "uppercase",
+          letterSpacing: "0.08em",
+          marginBottom: 10,
+          display: "flex",
+          alignItems: "center",
+          gap: 6,
+        }}
+      >
+        {icon && <span style={{ color: accentColor, display: "inline-flex" }}>{icon}</span>}
+        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          {label}
+        </span>
       </div>
 
       {loading ? (
-        <Skeleton h={40} radius={6} />
+        <Skeleton h={34} radius={6} />
       ) : (
-        <div style={{
-          fontSize: 32, fontWeight: 800, color: colors.textPrimary,
-          letterSpacing: "-1px", fontVariantNumeric: "tabular-nums",
-          lineHeight: 1.1
-        }}>
+        <div
+          style={{
+            fontFamily: fonts.mono,
+            fontSize: "clamp(22px, 2.5vw, 28px)",
+            fontWeight: 700,
+            color: colors.textPrimary,
+            letterSpacing: "-0.04em",
+            fontVariantNumeric: "tabular-nums",
+            lineHeight: 1.1,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
+        >
           {value}
         </div>
       )}
 
       {sub && !loading && (
-        <div style={{
-          fontSize: 12, marginTop: 6,
-          color: subUp === true  ? "#10b981"
-               : subUp === false ? "#ef4444"
-               : colors.textSecondary,
-          fontWeight: subUp !== undefined ? 500 : 400,
-          display: "flex", alignItems: "center", gap: 4
-        }}>
-          {subUp === true  && "▲ "}
-          {subUp === false && "▼ "}
+        <div
+          style={{
+            fontSize: 11,
+            marginTop: 8,
+            color:
+              subUp === true
+                ? colors.red
+                : subUp === false
+                  ? colors.green
+                  : colors.textSecondary,
+            fontWeight: subUp !== undefined ? 600 : 400,
+            display: "flex",
+            alignItems: "center",
+            gap: 4,
+          }}
+        >
           {sub}
         </div>
       )}

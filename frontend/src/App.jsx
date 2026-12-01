@@ -1,98 +1,96 @@
-// src/App.jsx
-import Compare from "./pages/Compare"
-import { Routes, Route, useLocation } from "react-router-dom"
-import { useState, useEffect } from "react"
+import { Suspense, lazy, useEffect, useState } from "react"
+import { Route, Routes, useLocation } from "react-router-dom"
 import { AnimatePresence } from "framer-motion"
-import Navbar          from "./components/Navbar"
-import Footer          from "./components/Footer"
-import PageTransition  from "./components/PageTransition"
-import Home            from "./pages/Home"
-import IndexPage       from "./pages/Index"
-import RoutesPage      from "./pages/Routes"
-import RoutePage       from "./pages/RoutePage"
-import Search          from "./pages/Search"
-import Analytics       from "./pages/Analytics"
-import Backtest        from "./pages/Backtest"
-import ApiDocs         from "./pages/ApiDocs"
-import { fetchLatestIndex } from "./api"
+import { fetchLatestIndex, wakeServer } from "./api"
+import CopilotModal from "./components/CopilotModal"
+import Footer from "./components/Footer"
+import Navbar from "./components/Navbar"
+import PageTransition from "./components/PageTransition"
+import Skeleton from "./components/Skeleton"
 import { gradients } from "./styles/theme"
-import NotFound from "./pages/NotFound"
-import { wakeServer } from "./api"
+
+const Home      = lazy(() => import("./pages/Home"))
+const IndexPage = lazy(() => import("./pages/Index"))
+const RoutesPage= lazy(() => import("./pages/Routes"))
+const RoutePage = lazy(() => import("./pages/RoutePage"))
+const Search    = lazy(() => import("./pages/Search"))
+const Analytics = lazy(() => import("./pages/Analytics"))
+const Compare   = lazy(() => import("./pages/Compare"))
+const Backtest  = lazy(() => import("./pages/Backtest"))
+const ApiDocs   = lazy(() => import("./pages/ApiDocs"))
+const Alerts    = lazy(() => import("./pages/Alerts"))
+const Status    = lazy(() => import("./pages/Status"))
+const NotFound  = lazy(() => import("./pages/NotFound"))
+
+function PageLoader() {
+  return (
+    <div style={{ maxWidth: 1280, margin: "0 auto", padding: "32px 20px" }}>
+      <Skeleton h={140} radius={16} />
+    </div>
+  )
+}
 
 export default function App() {
   const location = useLocation()
   const [apix, setApix] = useState(null)
+  const [copilotOpen, setCopilotOpen] = useState(false)
 
   useEffect(() => {
+    wakeServer()
     fetchLatestIndex()
-      .then(d => setApix(d?.apix_value))
+      .then((d) => setApix(d?.apix_value))
       .catch(() => {})
   }, [])
 
-    // Wake Render server on app load (free tier sleeps)
   useEffect(() => {
-    wakeServer()
+    function onKey(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault()
+        setCopilotOpen((v) => !v)
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
   }, [])
 
+  const routeMatch = location.pathname.startsWith("/route/")
+    ? location.pathname.replace("/route/", "")
+    : null
+
   return (
-    <div style={{
-      minHeight:"100vh",
-      background:gradients.hero,
-      position:"relative",
-    }}>
-      {/* Mesh gradient */}
-      <div style={{
-        position:"fixed", inset:0,
-        background:gradients.mesh,
-        pointerEvents:"none", zIndex:0,
-      }} />
+    <div className="aviation-grid-bg" style={{ minHeight: "100vh", background: gradients.hero, position: "relative" }}>
+      <div style={{ position: "fixed", inset: 0, background: gradients.mesh, pointerEvents: "none", zIndex: 0 }} />
 
-      <div style={{ position:"relative", zIndex:1 }}>
-        <Navbar apix={apix} />
+      <div style={{ position: "relative", zIndex: 1 }}>
+        <Navbar apix={apix} onOpenCopilot={() => setCopilotOpen(true)} />
 
-        <AnimatePresence mode="wait">
-          <Routes location={location} key={location.pathname}>
-            <Route path="/" element={
-              <PageTransition><Home /></PageTransition>
-            } />
-            <Route path="/index" element={
-              <PageTransition><IndexPage /></PageTransition>
-            } />
-            <Route path="/routes" element={
-              <PageTransition><RoutesPage /></PageTransition>
-            } />
-            <Route path="/route/:id" element={
-              <PageTransition><RoutePage /></PageTransition>
-            } />
-            <Route path="/search" element={
-              <PageTransition><Search /></PageTransition>
-            } />
-            <Route path="/compare" element={
-              <PageTransition><Compare /></PageTransition>
-            } />
-            <Route path="/analytics" element={
-              <PageTransition><Analytics /></PageTransition>
-            } />
-            <Route path="/backtest" element={
-              <PageTransition><Backtest /></PageTransition>
-            } />
-            <Route path="/api" element={
-              <PageTransition><ApiDocs /></PageTransition>
-            } />
-            <Route path="/compare" element={
-              <PageTransition><Compare /></PageTransition>
-            } />
-            <Route path="*" element={
-              <PageTransition><NotFound /></PageTransition>
-            } />
-            <Route path="/compare" element={
-              <PageTransition><Compare /></PageTransition>
-            } />
-          </Routes>
-        </AnimatePresence>
+        <Suspense fallback={<PageLoader />}>
+          <AnimatePresence mode="wait">
+            <Routes location={location} key={location.pathname}>
+              <Route path="/" element={<PageTransition><Home onOpenCopilot={() => setCopilotOpen(true)} /></PageTransition>} />
+              <Route path="/index" element={<PageTransition><IndexPage /></PageTransition>} />
+              <Route path="/routes" element={<PageTransition><RoutesPage /></PageTransition>} />
+              <Route path="/route/:id" element={<PageTransition><RoutePage /></PageTransition>} />
+              <Route path="/search" element={<PageTransition><Search /></PageTransition>} />
+              <Route path="/compare" element={<PageTransition><Compare /></PageTransition>} />
+              <Route path="/analytics" element={<PageTransition><Analytics /></PageTransition>} />
+              <Route path="/backtest" element={<PageTransition><Backtest /></PageTransition>} />
+              <Route path="/api" element={<PageTransition><ApiDocs /></PageTransition>} />
+              <Route path="/alerts" element={<PageTransition><Alerts /></PageTransition>} />
+              <Route path="/status" element={<PageTransition><Status /></PageTransition>} />
+              <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
+            </Routes>
+          </AnimatePresence>
+        </Suspense>
 
         <Footer />
       </div>
+
+      <CopilotModal
+        open={copilotOpen}
+        onClose={() => setCopilotOpen(false)}
+        contextRoute={routeMatch}
+      />
     </div>
   )
 }

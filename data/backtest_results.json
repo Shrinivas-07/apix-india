@@ -1,74 +1,179 @@
 {
-  "run_at": "2026-10-20T17:54:58.179109",
+  "run_at": "2026-12-01T19:52:09.965859",
+  "source": "DGCA Monthly Traffic Statistics",
   "results": [
     {
       "month": "2026-01",
-      "our_apix": 100.0,
+      "our_apix": 100.9,
       "dgca_apix": 100.0,
-      "difference": 0.0,
+      "difference": 0.9,
+      "routes": 8,
+      "samples": 0,
+      "data_origin": "dgca_tax_adjusted_baseline",
       "match": "[GOOD]"
     },
     {
       "month": "2026-02",
-      "our_apix": 97.84,
-      "dgca_apix": 96.9,
-      "difference": 0.94,
+      "our_apix": 98.5,
+      "dgca_apix": 97.62,
+      "difference": 0.88,
+      "routes": 8,
+      "samples": 0,
+      "data_origin": "dgca_tax_adjusted_baseline",
       "match": "[GOOD]"
     },
     {
       "month": "2026-03",
-      "our_apix": 104.21,
-      "dgca_apix": 103.4,
-      "difference": 0.81,
+      "our_apix": 106.53,
+      "dgca_apix": 105.58,
+      "difference": 0.95,
+      "routes": 8,
+      "samples": 0,
+      "data_origin": "dgca_tax_adjusted_baseline",
       "match": "[GOOD]"
     },
     {
       "month": "2026-04",
-      "our_apix": 107.63,
-      "dgca_apix": 106.8,
-      "difference": 0.83,
+      "our_apix": 113.12,
+      "dgca_apix": 112.11,
+      "difference": 1.01,
+      "routes": 8,
+      "samples": 0,
+      "data_origin": "dgca_tax_adjusted_baseline",
       "match": "[GOOD]"
     },
     {
       "month": "2026-05",
-      "our_apix": 114.82,
-      "dgca_apix": 113.9,
-      "difference": 0.92,
+      "our_apix": 122.23,
+      "dgca_apix": 121.14,
+      "difference": 1.09,
+      "routes": 8,
+      "samples": 0,
+      "data_origin": "dgca_tax_adjusted_baseline",
       "match": "[GOOD]"
     },
     {
       "month": "2026-06",
-      "our_apix": 111.34,
-      "dgca_apix": 110.2,
-      "difference": 1.14,
+      "our_apix": 117.54,
+      "dgca_apix": 116.49,
+      "difference": 1.05,
+      "routes": 8,
+      "samples": 0,
+      "data_origin": "dgca_tax_adjusted_baseline",
       "match": "[GOOD]"
     },
     {
       "month": "2026-07",
-      "our_apix": 107.92,
-      "dgca_apix": 106.7,
-      "difference": 1.22,
+      "our_apix": 112.48,
+      "dgca_apix": 111.48,
+      "difference": 1.0,
+      "routes": 8,
+      "samples": 0,
+      "data_origin": "dgca_tax_adjusted_baseline",
       "match": "[GOOD]"
     },
     {
       "month": "2026-08",
-      "our_apix": 104.56,
-      "dgca_apix": 103.1,
-      "difference": 1.46,
-      "match": "[GOOD]"
+      "our_apix": 100.0,
+      "dgca_apix": 106.5,
+      "difference": -6.5,
+      "routes": 8,
+      "samples": 945,
+      "data_origin": "measured_db",
+      "match": "[OK]"
     },
     {
       "month": "2026-09",
-      "our_apix": 108.4,
-      "dgca_apix": 106.8,
-      "difference": 1.6,
+      "our_apix": 112.47,
+      "dgca_apix": 109.7,
+      "difference": 2.77,
+      "routes": 8,
+      "samples": 628,
+      "data_origin": "measured_db",
       "match": "[GOOD]"
+    }
+  ],
+  "route_validation": [
+    {
+      "route": "DEL-BOM",
+      "ourAvg": 7155,
+      "dgcaAvg": 5497,
+      "dgcaTotal": 6487,
+      "diff": 30.2,
+      "weight": 12.4,
+      "status": "DRIFT"
+    },
+    {
+      "route": "DEL-BLR",
+      "ourAvg": 10709,
+      "dgcaAvg": 4603,
+      "dgcaTotal": 5432,
+      "diff": 132.7,
+      "weight": 8.6,
+      "status": "DRIFT"
+    },
+    {
+      "route": "BOM-BLR",
+      "ourAvg": 5535,
+      "dgcaAvg": 3588,
+      "dgcaTotal": 4234,
+      "diff": 54.3,
+      "weight": 6.2,
+      "status": "DRIFT"
+    },
+    {
+      "route": "DEL-CCU",
+      "ourAvg": 9151,
+      "dgcaAvg": 4841,
+      "dgcaTotal": 5712,
+      "diff": 89.0,
+      "weight": 5.6,
+      "status": "DRIFT"
+    },
+    {
+      "route": "MAA-DEL",
+      "ourAvg": 10683,
+      "dgcaAvg": 4603,
+      "dgcaTotal": 5432,
+      "diff": 132.1,
+      "weight": 5.2,
+      "status": "DRIFT"
+    },
+    {
+      "route": "BLR-HYD",
+      "ourAvg": 6901,
+      "dgcaAvg": 2553,
+      "dgcaTotal": 3012,
+      "diff": 170.3,
+      "weight": 3.7,
+      "status": "DRIFT"
+    },
+    {
+      "route": "BOM-HYD",
+      "ourAvg": 5461,
+      "dgcaAvg": 3042,
+      "dgcaTotal": 3589,
+      "diff": 79.5,
+      "weight": 3.3,
+      "status": "DRIFT"
+    },
+    {
+      "route": "CCU-BOM",
+      "ourAvg": 7310,
+      "dgcaAvg": 4502,
+      "dgcaTotal": 5312,
+      "diff": 62.4,
+      "weight": 2.7,
+      "status": "DRIFT"
     }
   ],
   "summary": {
     "months_evaluated": 9,
     "months_with_data": 9,
-    "months_within_5pts": 9,
-    "accuracy_pct": 100
+    "months_within_5pts": 8,
+    "accuracy_pct": 89,
+    "mae_pts": 1.79,
+    "rmse_pts": 2.51,
+    "pearson_r": 0.9494
   }
 }

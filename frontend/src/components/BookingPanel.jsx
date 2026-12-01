@@ -1,196 +1,296 @@
-// src/components/BookingPanel.jsx
-// Slide-in panel when user clicks Book Now
-import { colors, glass } from "../styles/theme"
+import { useState } from "react"
+import { createAlert } from "../api"
+import { colors, fonts, glass } from "../styles/theme"
+import { IconBell, IconClose } from "./Icons"
 
-// Deep link builders for each airline/OTA
 function buildBookingUrl(flight, airline) {
   const origin = flight.origin || "DEL"
-  const dest   = flight.destination || "BOM"
-  const date   = flight.travel_date || new Date(
-    Date.now() + 86400000
-  ).toISOString().slice(0, 10)
-
-  // Format date as DDMMYYYY for MMT
-  const d      = new Date(date)
-  const ddmm   = `${String(d.getDate()).padStart(2,"0")}${String(d.getMonth()+1).padStart(2,"0")}${d.getFullYear()}`
+  const dest = flight.destination || "BOM"
+  const date =
+    flight.travel_date ||
+    new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)
+  const d = new Date(date)
+  const ddmm = `${String(d.getDate()).padStart(2, "0")}${String(d.getMonth() + 1).padStart(2, "0")}${d.getFullYear()}`
 
   const urls = {
-    "IndiGo": `https://www.goindigo.in/flight-booking.html?origin=${origin}&destination=${dest}&departure=${date}&adult=1&child=0&infant=0&travelClass=ECONOMY&tripType=O`,
-    "Air India": `https://www.airindia.com/in/en/book/flights.html?tripType=O&src=${origin}&dst=${dest}&departDate=${date}&adult=1&child=0&infant=0&cabin=E`,
-    "Akasa": `https://www.akasaair.com/booking?from=${origin}&to=${dest}&depart=${date}&adults=1&type=OW`,
-    "SpiceJet": `https://book.spicejet.com/?from=${origin}&to=${dest}&depart_date=${date}&adults=1&child=0&infant=0&way=O`,
+    "IndiGo":     `https://www.goindigo.in/flight-booking.html?origin=${origin}&destination=${dest}&departure=${date}&adult=1&child=0&infant=0&travelClass=ECONOMY&tripType=O`,
+    "Air India":  `https://www.airindia.com/in/en/book/flights.html?tripType=O&src=${origin}&dst=${dest}&departDate=${date}&adult=1&child=0&infant=0&cabin=E`,
+    "Akasa Air":  `https://www.akasaair.com/booking?from=${origin}&to=${dest}&depart=${date}&adults=1&type=OW`,
+    "SpiceJet":   `https://book.spicejet.com/?from=${origin}&to=${dest}&depart_date=${date}&adults=1&child=0&infant=0&way=O`,
     "MakeMyTrip": `https://www.makemytrip.com/flight/search?itinerary=${origin}-${dest}-${ddmm}&tripType=O&paxType=A-1_C-0_I-0&intl=false`,
-    "Cleartrip": `https://www.cleartrip.com/flights/results?from=${origin}&to=${dest}&depart_date=${date}&adults=1&childs=0&infants=0&class=Economy&airline=&page=loaded`,
-    "Ixigo": `https://www.ixigo.com/search/result/flight?from=${origin}&to=${dest}&date=${date}&adults=1&children=0&infants=0&class=e&source=Search%20Form`,
+    "Ixigo":      `https://www.ixigo.com/search/result/flight?from=${origin}&to=${dest}&date=${date}&adults=1&children=0&infants=0&class=e`,
   }
-
   return urls[airline] || urls["MakeMyTrip"]
 }
 
 export default function BookingPanel({ flight, onClose }) {
+  const [targetFare, setTargetFare] = useState(
+    Math.max(1200, Math.round((flight?.total_fare || 4500) * 0.9))
+  )
+  const [contact, setContact] = useState("")
+  const [alertSaved, setAlertSaved] = useState(false)
+  const [saving, setSaving] = useState(false)
+
   if (!flight) return null
 
   const bookingLinks = [
-    { name: "IndiGo",    emoji: "🔵", color: "#1f66d3" },
-    { name: "Air India", emoji: "🔴", color: "#dc2626" },
-    { name: "Akasa",     emoji: "🟡", color: "#f59e0b" },
-    { name: "SpiceJet",  emoji: "🟠", color: "#ea580c" },
-    { name: "MakeMyTrip",emoji: "🟣", color: "#8b5cf6" },
-    { name: "Ixigo",     emoji: "🟢", color: "#10b981" },
+    { name: "IndiGo",     tag: "Direct Airline", accent: "#38bdf8" },
+    { name: "Air India",  tag: "Direct Airline", accent: "#f43f5e" },
+    { name: "Akasa Air",  tag: "Direct Airline", accent: "#f59e0b" },
+    { name: "SpiceJet",   tag: "Direct Airline", accent: "#fb923c" },
+    { name: "MakeMyTrip", tag: "OTA Comparison", accent: "#818cf8" },
+    { name: "Ixigo",      tag: "OTA Comparison", accent: "#10b981" },
   ]
+
+  async function handleSaveAlert(e) {
+    e.preventDefault()
+    if (!contact.trim()) return
+    setSaving(true)
+    try {
+      await createAlert({
+        origin: flight.origin || "DEL",
+        destination: flight.destination || "BOM",
+        target_fare: Number(targetFare),
+        contact,
+        channel: contact.includes("@") ? "email" : "whatsapp",
+        ai_auto_buy: true,
+      })
+      setAlertSaved(true)
+    } catch {
+      setAlertSaved(false)
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <>
-      {/* Backdrop */}
       <div
         onClick={onClose}
         style={{
-          position: "fixed", inset: 0,
-          background: "rgba(0,0,0,0.6)",
-          backdropFilter: "blur(4px)",
+          position: "fixed",
+          inset: 0,
+          background: "rgba(2, 6, 23, 0.72)",
+          backdropFilter: "blur(6px)",
           zIndex: 2000,
-        }} />
-
-      {/* Panel */}
-      <div style={{
-        position: "fixed", top: 0, right: 0, bottom: 0,
-        width: "min(460px, 100vw)",
-        zIndex: 2001,
-        ...glass.strong,
-        borderRadius: "20px 0 0 20px",
-        padding: 28,
-        animation: "slide-in-right 0.3s ease",
-        overflowY: "auto",
-        display: "flex", flexDirection: "column", gap: 24,
-      }}>
-
-        {/* Header */}
-        <div style={{ display: "flex", justifyContent: "space-between",
-                      alignItems: "flex-start" }}>
+        }}
+      />
+      <div
+        style={{
+          position: "fixed",
+          top: 0,
+          right: 0,
+          bottom: 0,
+          width: "min(450px, 100vw)",
+          zIndex: 2001,
+          ...glass.strong,
+          borderRadius: "20px 0 0 20px",
+          padding: 26,
+          animation: "slide-in-right 0.25s ease",
+          overflowY: "auto",
+          display: "flex",
+          flexDirection: "column",
+          gap: 20,
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div>
-            <div style={{ fontSize: 20, fontWeight: 700,
-                          color: colors.textPrimary }}>
-              Book this flight
+            <div style={{ fontFamily: fonts.display, fontSize: 20, fontWeight: 700, color: colors.textPrimary }}>
+              Book or Watch Corridor
             </div>
-            <div style={{ fontSize: 13, color: colors.textSecondary,
-                          marginTop: 4 }}>
-              Choose your preferred platform
+            <div style={{ fontSize: 12, color: colors.textSecondary, marginTop: 4 }}>
+              Official airline redirects + automated AI price-drop alert
             </div>
           </div>
-          <button onClick={onClose} style={{
-            background: "rgba(255,255,255,0.08)",
-            border: `1px solid ${colors.border}`,
-            borderRadius: 8, color: colors.textPrimary,
-            width: 36, height: 36, cursor: "pointer",
-            fontSize: 16, display: "flex",
-            alignItems: "center", justifyContent: "center",
-          }}>✕</button>
+          <button
+            onClick={onClose}
+            aria-label="Close panel"
+            style={{
+              background: "rgba(255,255,255,0.06)",
+              border: `1px solid ${colors.borderStrong}`,
+              borderRadius: 10,
+              color: colors.textPrimary,
+              width: 34,
+              height: 34,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <IconClose size={16} />
+          </button>
         </div>
 
-        {/* Flight summary */}
-        <div style={{
-          background: "rgba(59,130,246,0.08)",
-          border: "1px solid rgba(59,130,246,0.2)",
-          borderRadius: 14, padding: 20,
-        }}>
-          <div style={{ display: "flex", justifyContent: "space-between",
-                        alignItems: "center", marginBottom: 16 }}>
-            <div style={{ fontSize: 24, fontWeight: 800,
-                          color: colors.textPrimary }}>
+        {/* Summary card */}
+        <div
+          style={{
+            background: "rgba(56, 189, 248, 0.08)",
+            border: "1px solid rgba(56, 189, 248, 0.24)",
+            borderRadius: 14,
+            padding: 18,
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+            <div style={{ fontFamily: fonts.mono, fontSize: 22, fontWeight: 700, color: colors.textPrimary }}>
               {flight.origin} → {flight.destination}
             </div>
-            <div style={{ fontSize: 22, fontWeight: 800,
-                          color: "#60a5fa" }}>
-              ₹{flight.total_fare?.toLocaleString("en-IN")}
+            <div style={{ fontFamily: fonts.mono, fontSize: 22, fontWeight: 700, color: colors.blue }}>
+              ₹{(flight.total_fare || 0).toLocaleString("en-IN")}
             </div>
           </div>
-          <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-            {[
-              { label: "Carrier",   value: flight.carrier || "Any" },
-              { label: "Date",      value: flight.travel_date || "Tomorrow" },
-              { label: "Class",     value: flight.fare_class || "Economy" },
-              { label: "Base fare", value: `₹${flight.base_fare?.toLocaleString("en-IN") || "—"}` },
-            ].map(item => (
-              <div key={item.label}>
-                <div style={{ fontSize: 10, color: colors.textMuted,
-                              textTransform: "uppercase",
-                              letterSpacing: "0.06em" }}>{item.label}</div>
-                <div style={{ fontSize: 13, fontWeight: 600,
-                              color: colors.textPrimary }}>{item.value}</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+            <div>
+              <div style={{ fontFamily: fonts.mono, fontSize: 9, color: colors.textMuted, textTransform: "uppercase" }}>
+                Carrier
               </div>
-            ))}
+              <div style={{ fontSize: 12, fontWeight: 600, color: colors.textPrimary }}>
+                {flight.carrier || "Best"}
+              </div>
+            </div>
+            <div>
+              <div style={{ fontFamily: fonts.mono, fontSize: 9, color: colors.textMuted, textTransform: "uppercase" }}>
+                Travel Date
+              </div>
+              <div style={{ fontFamily: fonts.mono, fontSize: 12, fontWeight: 600, color: colors.textPrimary }}>
+                {flight.travel_date || "Flexible"}
+              </div>
+            </div>
+            <div>
+              <div style={{ fontFamily: fonts.mono, fontSize: 9, color: colors.textMuted, textTransform: "uppercase" }}>
+                Base Fare
+              </div>
+              <div style={{ fontFamily: fonts.mono, fontSize: 12, fontWeight: 600, color: colors.textPrimary }}>
+                ₹{(flight.base_fare || 0).toLocaleString("en-IN")}
+              </div>
+            </div>
           </div>
         </div>
+
+        {/* Price Alert Quick Setup */}
+        <form
+          onSubmit={handleSaveAlert}
+          style={{
+            background: "rgba(16, 185, 129, 0.06)",
+            border: "1px solid rgba(16, 185, 129, 0.24)",
+            borderRadius: 14,
+            padding: 16,
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700, color: colors.green }}>
+            <IconBell size={15} />
+            Set Price Drop & AI Buy Alert
+          </div>
+          {alertSaved ? (
+            <div style={{ fontSize: 12, color: colors.textPrimary }}>
+              Alert active for {flight.origin}-{flight.destination} below ₹{Number(targetFare).toLocaleString("en-IN")}.
+            </div>
+          ) : (
+            <>
+              <div style={{ display: "flex", gap: 8 }}>
+                <input
+                  type="number"
+                  value={targetFare}
+                  onChange={(e) => setTargetFare(e.target.value)}
+                  placeholder="Target INR"
+                  style={{
+                    width: 115,
+                    background: colors.bg,
+                    border: `1px solid ${colors.borderStrong}`,
+                    borderRadius: 8,
+                    padding: "8px 10px",
+                    color: colors.textPrimary,
+                    fontFamily: fonts.mono,
+                    fontSize: 13,
+                    outline: "none",
+                  }}
+                />
+                <input
+                  type="text"
+                  value={contact}
+                  onChange={(e) => setContact(e.target.value)}
+                  placeholder="Email or WhatsApp number"
+                  required
+                  style={{
+                    flex: 1,
+                    background: colors.bg,
+                    border: `1px solid ${colors.borderStrong}`,
+                    borderRadius: 8,
+                    padding: "8px 10px",
+                    color: colors.textPrimary,
+                    fontSize: 12,
+                    outline: "none",
+                  }}
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={saving}
+                style={{
+                  background: "linear-gradient(135deg, #059669, #10b981)",
+                  border: "none",
+                  borderRadius: 8,
+                  color: "#fff",
+                  padding: "9px 14px",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                {saving ? "Activating..." : "Notify Me on Drop"}
+              </button>
+            </>
+          )}
+        </form>
 
         {/* Booking links */}
         <div>
-          <div style={{ fontSize: 12, color: colors.textSecondary,
-                        marginBottom: 14, textTransform: "uppercase",
-                        letterSpacing: "0.07em" }}>
-            Book on
+          <div
+            style={{
+              fontFamily: fonts.mono,
+              fontSize: 10,
+              color: colors.textMuted,
+              textTransform: "uppercase",
+              letterSpacing: "0.08em",
+              marginBottom: 10,
+            }}
+          >
+            Continue to Official Carrier / OTA
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {bookingLinks.map(site => (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {bookingLinks.map((site) => (
               <a
                 key={site.name}
                 href={buildBookingUrl(flight, site.name)}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
-                  display: "flex", alignItems: "center",
+                  display: "flex",
+                  alignItems: "center",
                   justifyContent: "space-between",
-                  padding: "14px 18px",
-                  background: `rgba(${hexToRgb(site.color)}, 0.08)`,
-                  border: `1px solid rgba(${hexToRgb(site.color)}, 0.2)`,
-                  borderRadius: 12, textDecoration: "none",
-                  transition: "all 0.15s",
-                  cursor: "pointer",
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.background = `rgba(${hexToRgb(site.color)}, 0.15)`
-                  e.currentTarget.style.transform = "translateX(4px)"
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.background = `rgba(${hexToRgb(site.color)}, 0.08)`
-                  e.currentTarget.style.transform = "translateX(0)"
+                  padding: "12px 14px",
+                  background: "rgba(255,255,255,0.03)",
+                  border: `1px solid ${colors.border}`,
+                  borderRadius: 10,
+                  textDecoration: "none",
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  <span style={{ fontSize: 20 }}>{site.emoji}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: "50%", background: site.accent }} />
                   <div>
-                    <div style={{ fontSize: 14, fontWeight: 600,
-                                  color: colors.textPrimary }}>{site.name}</div>
-                    <div style={{ fontSize: 11, color: colors.textSecondary }}>
-                      Opens in new tab
-                    </div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: colors.textPrimary }}>{site.name}</div>
+                    <div style={{ fontSize: 11, color: colors.textMuted }}>{site.tag}</div>
                   </div>
                 </div>
-                <div style={{ fontSize: 18, color: site.color }}>→</div>
+                <span style={{ fontFamily: fonts.mono, fontSize: 12, color: site.accent }}>Open ↗</span>
               </a>
             ))}
           </div>
         </div>
-
-        {/* Disclaimer */}
-        <div style={{
-          fontSize: 11, color: colors.textMuted,
-          lineHeight: 1.6, marginTop: "auto",
-          padding: "14px", background: "rgba(255,255,255,0.02)",
-          borderRadius: 10, border: `1px solid ${colors.border}`,
-        }}>
-          ⓘ Fares shown are scraped data and may differ from current prices.
-          Final fare is confirmed on the airline/OTA website.
-          APIx is not a booking platform — we redirect you to official sites.
-        </div>
       </div>
     </>
   )
-}
-
-// Helper: convert hex to rgb string for rgba()
-function hexToRgb(hex) {
-  const r = parseInt(hex.slice(1,3), 16)
-  const g = parseInt(hex.slice(3,5), 16)
-  const b = parseInt(hex.slice(5,7), 16)
-  return `${r},${g},${b}`
 }

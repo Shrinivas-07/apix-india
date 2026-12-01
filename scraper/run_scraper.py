@@ -1,160 +1,195 @@
-# scraper/run_scraper.py
-# THE MASTER SCRIPT — runs everything in one go
-# Scrapes all routes × all advance windows → cleans → saves to DB
-#
-# Usage:
-#   python scraper/run_scraper.py            ← scrape all routes
-#   python scraper/run_scraper.py DEL BOM    ← scrape one route only
+"""Master scraper CLI orchestrator: scrapes routes x windows -> cleans -> persists to SQLite & Supabase."""
 
+from __future__ import annotations
+
+import argparse
 import asyncio
-import sys
 import os
+import random
+import sys
 import time
 from datetime import datetime, timedelta
+from typing import Dict, List, Optional, Tuple
 
-# Add project root to path
 sys.path.insert(0, ".")
 
-from scraper.routes   import ROUTES, ADVANCE_WINDOWS
-from scraper.cleaner  import clean_fares
-from scraper.database import setup_database, save_fares, get_stats
 from dotenv import load_dotenv
+
 load_dotenv()
-from scraper.sites.google_flights import scrape_google_flights
+
+from backend.services.supabase_client import USE_SUPABASE, save_fares_cloud
+from scraper.cleaner import clean_fares
+from scraper.database import get_stats, save_fares, setup_database
+from scraper.routes import ADVANCE_WINDOWS, ALL_ROUTES, ROUTES
+from scraper.sites.google_flights import GoogleFlightsSession
+
+DELAY_MIN_SEC = 3.0
+DELAY_MAX_SEC = 6.0
 
 
-# ── Config ────────────────────────────────────────────────────────────────────
-DELAY_BETWEEN_SEARCHES = 8   # seconds to wait between each search (be polite)
-IS_CI   = os.environ.get("CI", "false").lower() == "true"
-HEADLESS = True if IS_CI else False  # auto headless in GitHub Actions
-
-
-async def scrape_one_window(origin, destination, advance_days):
+async def scrape_one_window(
+    session: GoogleFlightsSession,
+    sem: asyncio.Semaphore,
+    origin: str,
+    destination: str,
+    advance_days: int,
+    dry_run: bool = False,
+    is_ci: bool = False,
+) -> Tuple[int, int, str]:
     """
-    Scrapes one route for one advance window.
-    Saves to both local SQLite and Supabase (if configured).
+    Scrapes one corridor for one advance booking horizon.
+    Returns (local_saved, cloud_saved, status_label).
     """
     travel_date = (datetime.now() + timedelta(days=advance_days)).strftime("%Y-%m-%d")
 
-    print(f"\n{'-'*55}")
-    print(f"  Route : {origin} -> {destination}")
-    print(f"  Window: T+{advance_days} days  (travel on {travel_date})")
-    print(f"{'-'*55}")
-
-    try:
-        raw_fares = await scrape_google_flights(origin, destination, travel_date)
-        cleaned   = clean_fares(raw_fares, origin, destination)
-
-        # 1. Always save locally so local SQLite is fully up-to-date
-        local_saved = save_fares(cleaned, advance_days=advance_days)
-
-        # 2. Also save to Supabase if configured
-        cloud_saved = 0
+    async with sem:
         try:
-            from backend.database import save_fares_cloud, USE_SUPABASE
-            if USE_SUPABASE:
-                cloud_saved = save_fares_cloud(cleaned, advance_days=advance_days)
-        except Exception as e:
-            print(f"  [Supabase] Cloud save skipped/failed: {e}")
+            raw_fares = await session.scrape(origin, destination, travel_date)
+            cleaned = clean_fares(raw_fares, origin, destination)
 
-        return cloud_saved if cloud_saved > 0 else local_saved
-    except Exception as e:
-        print(f"  [ERROR] {origin}->{destination} T+{advance_days}: {e}")
-        return 0
+            if dry_run:
+                return len(cleaned), 0, "dry_run" if cleaned else "empty"
+
+            local_saved = save_fares(cleaned, advance_days=advance_days)
+            cloud_saved = 0
+            if USE_SUPABASE and cleaned:
+                try:
+                    cloud_saved = save_fares_cloud(
+                        cleaned,
+                        advance_days=advance_days,
+                        raise_on_error=is_ci,
+                    )
+                except Exception as exc:
+                    print(f"  [Supabase] Cloud save failed for {origin}->{destination} T+{advance_days}: {exc}")
+
+            await asyncio.sleep(random.uniform(DELAY_MIN_SEC, DELAY_MAX_SEC))
+            status = "ok" if (cloud_saved > 0 or local_saved > 0) else "empty"
+            return local_saved, cloud_saved, status
+        except Exception as exc:
+            print(f"  [ERROR] {origin}->{destination} T+{advance_days}: {exc}")
+            return 0, 0, "error"
 
 
-async def run_all(target_origin=None, target_dest=None):
-    """
-    Main loop — iterates routes × advance windows.
-    If target_origin/dest given, only scrapes that one route.
-    """
+async def run_all(
+    target_origin: Optional[str] = None,
+    target_dest: Optional[str] = None,
+    tier: str = "core",
+    windows: Optional[List[int]] = None,
+    concurrency: int = 2,
+    dry_run: bool = False,
+    fail_on_empty: bool = False,
+) -> int:
+    """Runs the scraping job across selected routes and advance purchase windows."""
     setup_database()
+    is_ci = os.environ.get("CI", "false").lower() == "true"
+    windows_to_run = windows or ADVANCE_WINDOWS
 
-    start_time = time.time()
-    total_saved = 0
-    total_searches = 0
-    failed = []
+    base_routes = ALL_ROUTES if tier == "all" else ROUTES
+    routes_to_run = base_routes
 
-    # Filter routes if specific route requested
-    routes_to_run = ROUTES
     if target_origin and target_dest:
+        o, d = target_origin.upper(), target_dest.upper()
         routes_to_run = [
-            r for r in ROUTES
-            if r["origin"] == target_origin.upper()
-            and r["destination"] == target_dest.upper()
+            r for r in ALL_ROUTES if r["origin"] == o and r["destination"] == d
         ]
         if not routes_to_run:
-            print(f"Route {target_origin}->{target_dest} not found in routes.py")
-            return
+            routes_to_run = [{"origin": o, "destination": d, "weight": 0.0, "name": f"{o} -> {d}"}]
 
-    print("\n" + "=" * 55)
-    print(f"  APIx SCRAPER — {datetime.now().strftime('%Y-%m-%d %H:%M')}")
-    print(f"  Routes  : {len(routes_to_run)}")
-    print(f"  Windows : {ADVANCE_WINDOWS}  ({len(ADVANCE_WINDOWS)} per route)")
-    print(f"  Total   : {len(routes_to_run) * len(ADVANCE_WINDOWS)} searches")
-    print("=" * 55)
+    start_time = time.time()
+    total_local = 0
+    total_cloud = 0
+    failed: List[str] = []
 
-    for route in routes_to_run:
-        origin = route["origin"]
-        dest   = route["destination"]
-        name   = route["name"]
-        weight = route["weight"]
+    print("\n" + "=" * 60)
+    print(f"  APIx SCRAPER v2.0 — {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"  Tier        : {tier} ({len(routes_to_run)} routes)")
+    print(f"  Windows     : {windows_to_run}")
+    print(f"  Concurrency : {concurrency}")
+    print(f"  Supabase    : {'ENABLED' if USE_SUPABASE else 'DISABLED'}")
+    print(f"  Dry run     : {dry_run}")
+    print("=" * 60)
 
-        print(f"\n\n{'='*55}")
-        print(f"  ROUTE: {name}  (weight: {weight}%)")
-        print(f"{'='*55}")
+    sem = asyncio.Semaphore(max(1, concurrency))
+    headless = True
 
-        for advance_days in ADVANCE_WINDOWS:
-            saved = await scrape_one_window(origin, dest, advance_days)
-            total_saved    += saved
-            total_searches += 1
+    async with GoogleFlightsSession(headless=headless) as session:
+        tasks = []
+        labels = []
+        for route in routes_to_run:
+            for adv in windows_to_run:
+                labels.append(f"{route['origin']}->{route['destination']} T+{adv}")
+                tasks.append(
+                    scrape_one_window(
+                        session,
+                        sem,
+                        route["origin"],
+                        route["destination"],
+                        adv,
+                        dry_run=dry_run,
+                        is_ci=is_ci,
+                    )
+                )
 
-            if saved == 0:
-                failed.append(f"{origin}->{dest} T+{advance_days}")
+        results = await asyncio.gather(*tasks)
 
-            # Polite delay between searches so we don't get blocked
-            if advance_days != ADVANCE_WINDOWS[-1]:
-                print(f"  Waiting {DELAY_BETWEEN_SEARCHES}s before next window...")
-                await asyncio.sleep(DELAY_BETWEEN_SEARCHES)
+    for label, (loc, cld, status) in zip(labels, results):
+        total_local += loc
+        total_cloud += cld
+        if status in {"empty", "error"}:
+            failed.append(f"{label} ({status})")
 
-        # Longer pause between routes
-        if route != routes_to_run[-1]:
-            pause = DELAY_BETWEEN_SEARCHES * 2
-            print(f"\n  Route done. Pausing {pause}s before next route...")
-            await asyncio.sleep(pause)
-
-    # ── Final summary ─────────────────────────────────────────────────────────
     elapsed = round(time.time() - start_time)
-    minutes = elapsed // 60
-    seconds = elapsed % 60
-
-    print("\n\n" + "=" * 55)
-    print(f"  SCRAPE COMPLETE")
-    print(f"  Time taken  : {minutes}m {seconds}s")
-    print(f"  Searches    : {total_searches}")
-    print(f"  Fares saved : {total_saved}")
+    print("\n" + "=" * 60)
+    print("  SCRAPE SUMMARY")
+    print(f"  Duration    : {elapsed // 60}m {elapsed % 60}s")
+    print(f"  Searches    : {len(labels)}")
+    print(f"  Local saved : {total_local}")
+    print(f"  Cloud saved : {total_cloud}")
+    print(f"  Failed/Empty: {len(failed)}")
     if failed:
-        print(f"  Failed      : {len(failed)}")
-        for f in failed:
-            print(f"    - {f}")
-    print("=" * 55)
+        for item in failed[:20]:
+            print(f"    - {item}")
+    print("=" * 60)
 
-    # DB stats
-    print("\nDatabase now contains:")
-    stats = get_stats()
-    for k, v in stats.items():
-        print(f"  {k}: {v}")
+    if not dry_run:
+        stats = get_stats()
+        print("Local SQLite stats:", stats)
+
+    if (is_ci or fail_on_empty) and not dry_run:
+        if USE_SUPABASE and total_cloud == 0:
+            print("[FATAL] Zero records saved to Supabase! Failing job so CI does not silently succeed.")
+            return 1
+        if not USE_SUPABASE and is_ci:
+            print("[FATAL] SUPABASE_URL / SUPABASE_KEY not configured in CI!")
+            return 1
+
+    return 0
 
 
-# ── Entry point ───────────────────────────────────────────────────────────────
+def parse_args(argv: List[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="APIx Flight Fare Scraper")
+    parser.add_argument("route_args", nargs="*", help="Optional ORIGIN DEST pair, e.g. DEL BOM")
+    parser.add_argument("--tier", choices=["core", "all"], default="core", help="Route basket tier")
+    parser.add_argument("--windows", nargs="+", type=int, default=None, help="Advance windows e.g. 1 7 15 30 45")
+    parser.add_argument("--concurrency", type=int, default=2, help="Concurrent browser tabs (default 2)")
+    parser.add_argument("--dry-run", action="store_true", help="Scrape without database inserts")
+    parser.add_argument("--fail-on-empty", action="store_true", help="Exit 1 if 0 cloud records saved")
+    return parser.parse_args(argv)
+
+
 if __name__ == "__main__":
-    # Check for optional route argument
-    # Usage: python scraper/run_scraper.py DEL BOM
-    if len(sys.argv) == 3:
-        orig = sys.argv[1]
-        dest = sys.argv[2]
-        print(f"Single route mode: {orig} -> {dest}")
-        asyncio.run(run_all(orig, dest))
-    else:
-        print("Full run mode: all routes x all windows")
-        asyncio.run(run_all())
+    args = parse_args(sys.argv[1:])
+    orig = args.route_args[0] if len(args.route_args) >= 2 else None
+    dest = args.route_args[1] if len(args.route_args) >= 2 else None
+    exit_code = asyncio.run(
+        run_all(
+            target_origin=orig,
+            target_dest=dest,
+            tier=args.tier,
+            windows=args.windows,
+            concurrency=args.concurrency,
+            dry_run=args.dry_run,
+            fail_on_empty=args.fail_on_empty,
+        )
+    )
+    sys.exit(exit_code)

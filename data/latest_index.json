@@ -1,9 +1,9 @@
 {
-  "index_date": "2026-09-16",
-  "apix_value": 99.35,
+  "index_date": "2026-12-01",
+  "apix_value": 231.65,
   "advance_window": 7,
-  "routes_used": 1,
+  "routes_used": 8,
   "total_weight_used": 100.0,
   "base_date": "2026-09-01",
-  "computed_at": "2026-10-20T17:50:50.369123"
+  "computed_at": "2026-12-01T19:47:21.550035"
 }

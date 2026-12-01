@@ -1,22 +1,99 @@
 {
-  "index_date": "2026-09-16",
-  "apix_value": 99.35,
+  "index_date": "2026-12-01",
+  "apix_value": 231.65,
   "advance_window": 7,
-  "routes_used": 1,
+  "routes_used": 8,
   "total_weight_used": 100.0,
   "base_date": "2026-09-01",
-  "computed_at": "2026-10-20T17:50:50.369123",
+  "computed_at": "2026-12-01T19:47:21.550035",
   "route_breakdown": [
     {
+      "route": "DEL-BLR",
+      "name": "Delhi -> Bengaluru",
+      "weight": 18.03,
+      "base_fare": 3145.0,
+      "today_fare": 10138.67,
+      "route_index": 322.37,
+      "contribution": 58.122,
+      "sample_count": 46,
+      "change_pct": 222.37
+    },
+    {
       "route": "DEL-BOM",
-      "name": "Delhi → Mumbai",
-      "weight": 100.0,
+      "name": "Delhi -> Mumbai",
+      "weight": 26.0,
       "base_fare": 3714.0,
-      "today_fare": 3690.0,
-      "route_index": 99.35,
-      "contribution": 99.3538,
-      "sample_count": 1,
-      "change_pct": -0.65
+      "today_fare": 6837.98,
+      "route_index": 184.11,
+      "contribution": 47.8618,
+      "sample_count": 120,
+      "change_pct": 84.11
+    },
+    {
+      "route": "MAA-DEL",
+      "name": "Chennai -> Delhi",
+      "weight": 10.9,
+      "base_fare": 3509.0,
+      "today_fare": 10388.43,
+      "route_index": 296.05,
+      "contribution": 32.2739,
+      "sample_count": 18,
+      "change_pct": 196.05
+    },
+    {
+      "route": "DEL-CCU",
+      "name": "Delhi -> Kolkata",
+      "weight": 11.74,
+      "base_fare": 4096.0,
+      "today_fare": 8589.1,
+      "route_index": 209.69,
+      "contribution": 24.6183,
+      "sample_count": 26,
+      "change_pct": 109.69
+    },
+    {
+      "route": "BOM-BLR",
+      "name": "Mumbai -> Bengaluru",
+      "weight": 13.0,
+      "base_fare": 2790.0,
+      "today_fare": 5199.19,
+      "route_index": 186.35,
+      "contribution": 24.2217,
+      "sample_count": 40,
+      "change_pct": 86.35
+    },
+    {
+      "route": "BLR-HYD",
+      "name": "Bengaluru -> Hyderabad",
+      "weight": 7.76,
+      "base_fare": 2243.0,
+      "today_fare": 5862.5,
+      "route_index": 261.37,
+      "contribution": 20.2739,
+      "sample_count": 25,
+      "change_pct": 161.37
+    },
+    {
+      "route": "BOM-HYD",
+      "name": "Mumbai -> Hyderabad",
+      "weight": 6.92,
+      "base_fare": 2608.0,
+      "today_fare": 5222.25,
+      "route_index": 200.24,
+      "contribution": 13.8531,
+      "sample_count": 16,
+      "change_pct": 100.24
+    },
+    {
+      "route": "CCU-BOM",
+      "name": "Kolkata -> Mumbai",
+      "weight": 5.66,
+      "base_fare": 3756.0,
+      "today_fare": 6914.6,
+      "route_index": 184.09,
+      "contribution": 10.4205,
+      "sample_count": 25,
+      "change_pct": 84.09
     }
   ]
 }
