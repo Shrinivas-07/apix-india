@@ -8,11 +8,25 @@ const AIRLINE_DOTS = {
   "SpiceJet":          "#fb923c",
   "Air India Express": "#ec4899",
   "Vistara":           "#a78bfa",
+  "Alliance Air":      "#818cf8",
+  "Star Air":          "#22d3ee",
+}
+
+function formatDuration(mins) {
+  if (!mins || mins <= 0) return null
+  const h = Math.floor(mins / 60)
+  const m = mins % 60
+  return h > 0 ? `${h}h ${m}m` : `${m}m`
 }
 
 export default function FlightRow({ flight, onBook, isCheapest = false }) {
   const airline = flight.carrier || "Domestic Airline"
   const dot = AIRLINE_DOTS[airline] || colors.blue
+  const dep = flight.dep_time_local || flight.departure_time
+  const arr = flight.arr_time_local || flight.arrival_time
+  const durStr = formatDuration(flight.duration_mins) || flight.duration
+  const stops = flight.stops ?? 0
+  const layovers = Array.isArray(flight.layover_airports) ? flight.layover_airports : []
 
   return (
     <div
@@ -29,22 +43,36 @@ export default function FlightRow({ flight, onBook, isCheapest = false }) {
         flexWrap: "wrap",
       }}
     >
-      {/* Airline + route */}
-      <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 165 }}>
+      {/* Airline + Flight Number + Aircraft Model */}
+      <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 200 }}>
         <div
           style={{
             width: 4,
-            height: 34,
+            height: 40,
             borderRadius: 99,
             background: dot,
             flexShrink: 0,
           }}
         />
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}>
             <span style={{ fontSize: 14, fontWeight: 700, color: colors.textPrimary }}>
               {airline}
             </span>
+            {flight.flight_number && (
+              <span
+                style={{
+                  fontFamily: fonts.mono,
+                  fontSize: 10,
+                  color: colors.blue,
+                  background: "rgba(56, 189, 248, 0.12)",
+                  padding: "1px 6px",
+                  borderRadius: 6,
+                }}
+              >
+                {flight.flight_number}
+              </span>
+            )}
             {isCheapest && (
               <span
                 style={{
@@ -61,25 +89,54 @@ export default function FlightRow({ flight, onBook, isCheapest = false }) {
               </span>
             )}
           </div>
-          <div style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.textMuted, marginTop: 2 }}>
-            {flight.origin} → {flight.destination} · {flight.fare_class || "Economy"}
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 3 }}>
+            <span style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.textMuted }}>
+              {flight.origin} → {flight.destination}
+            </span>
+            {flight.aircraft_type && (
+              <span
+                style={{
+                  fontFamily: fonts.mono,
+                  fontSize: 10,
+                  color: colors.textSecondary,
+                  background: "rgba(255,255,255,0.05)",
+                  padding: "1px 6px",
+                  borderRadius: 5,
+                }}
+              >
+                ✈ {flight.aircraft_type}
+              </span>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Advance / date info */}
-      <div style={{ flex: 1, minWidth: 130 }}>
-        <div style={{ fontFamily: fonts.mono, fontSize: 12, color: colors.textSecondary }}>
-          {flight.travel_date ? `Travel: ${flight.travel_date}` : "Scheduled"}
+      {/* Timings, Stops & CO2 / Baggage */}
+      <div style={{ flex: 1, minWidth: 165 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <span style={{ fontFamily: fonts.mono, fontSize: 12.5, fontWeight: 600, color: colors.textPrimary }}>
+            {dep && arr ? `${dep} → ${arr}` : flight.travel_date ? `Travel: ${flight.travel_date}` : "Scheduled"}
+          </span>
+          {durStr && (
+            <span style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.textMuted }}>
+              · {durStr}
+            </span>
+          )}
         </div>
-        <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 2 }}>
-          {flight.advance_days ? `T+${flight.advance_days} advance window` : "Direct / Standard"} ·{" "}
-          {flight.source === "google_flights" ? "Verified Scrape" : "Historical Baseline"}
+        <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 3, display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <span style={{ color: stops === 0 ? colors.green : colors.amber }}>
+            {stops === 0 ? "Nonstop" : `${stops} stop${stops > 1 ? "s" : ""}${layovers.length ? ` (${layovers.join(", ")})` : ""}`}
+          </span>
+          {flight.co2_kg && <span>· {flight.co2_kg} kg CO₂</span>}
+          {flight.baggage_checkin_kg && <span>· {flight.baggage_checkin_kg}kg check-in</span>}
+          <span>
+            · {flight.provider_source === "amadeus_gds" ? "Amadeus GDS" : flight.provider_source === "google_flights" || flight.source === "google_flights" ? "Live Scrape" : "DB History"}
+          </span>
         </div>
       </div>
 
       {/* Pricing */}
-      <div style={{ textAlign: "right", minWidth: 110 }}>
+      <div style={{ textAlign: "right", minWidth: 115 }}>
         <div
           style={{
             fontFamily: fonts.mono,

@@ -1,0 +1,43 @@
+name: Monthly Government Data & ML Retrain
+
+on:
+  schedule:
+    - cron: '0 4 5 * *' # 5th of every month
+  workflow_dispatch:
+
+jobs:
+  govt-etl-and-ml:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5.6.0
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Sync OurAirports, DGCA 10yr traffic & ATF fuel
+        run: |
+          python -m pipelines.etl.sync_airports
+          python -m pipelines.etl.sync_dgca_history
+          python -m pipelines.etl.sync_airports
+          python -m pipelines.etl.sync_atf_prices
+
+      - name: Retrain 10yr Macro Demand & Quantile Fare ML Models
+        run: |
+          python -m pipelines.ml.train_macro_demand
+          python -m pipelines.ml.train_fare_predictor

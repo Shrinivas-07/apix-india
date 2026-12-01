@@ -1,23 +1,41 @@
-// Reusable accessible Airport Picker replacing duplicate implementations across pages
+// All-India Airport Picker searching 116+ scheduled airports dynamically via /api/airports
 
 import { useEffect, useRef, useState } from "react"
-import { AIRPORTS } from "../api"
+import { AIRPORTS, fetchAirports } from "../api"
 import { colors, fonts } from "../styles/theme"
+
+let cachedAirportsPromise = null
+let cachedAirportsList = AIRPORTS
+
+function loadAirportsOnce() {
+  if (!cachedAirportsPromise) {
+    cachedAirportsPromise = fetchAirports({ scheduledOnly: true, limit: 220 })
+      .then((res) => {
+        if (res?.airports?.length) {
+          cachedAirportsList = res.airports
+        }
+        return cachedAirportsList
+      })
+      .catch(() => cachedAirportsList)
+  }
+  return cachedAirportsPromise
+}
+
+const TIER_LABEL = {
+  1: { text: "METRO", color: colors.blue },
+  2: { text: "HUB", color: colors.green },
+  3: { text: "UDAN", color: colors.amber },
+}
 
 export default function AirportPicker({ value, onChange, label = "Origin", exclude }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
+  const [airports, setAirports] = useState(cachedAirportsList)
   const ref = useRef(null)
 
-  const selected = AIRPORTS.find((a) => a.code === value)
-  const filtered = AIRPORTS.filter(
-    (a) =>
-      a.code !== exclude &&
-      (a.code.toLowerCase().includes(query.toLowerCase()) ||
-        a.city.toLowerCase().includes(query.toLowerCase()) ||
-        a.name.toLowerCase().includes(query.toLowerCase()) ||
-        a.state.toLowerCase().includes(query.toLowerCase()))
-  ).slice(0, 8)
+  useEffect(() => {
+    loadAirportsOnce().then(setAirports)
+  }, [])
 
   useEffect(() => {
     function handleOutside(e) {
@@ -28,6 +46,24 @@ export default function AirportPicker({ value, onChange, label = "Origin", exclu
     document.addEventListener("mousedown", handleOutside)
     return () => document.removeEventListener("mousedown", handleOutside)
   }, [])
+
+  const upVal = (value || "").toUpperCase()
+  const selected = airports.find((a) => (a.iata || a.code) === upVal)
+
+  const qLower = query.trim().toLowerCase()
+  const filtered = airports
+    .filter((a) => {
+      const code = (a.iata || a.code || "").toUpperCase()
+      if (code === (exclude || "").toUpperCase()) return false
+      if (!qLower) return true
+      return (
+        code.toLowerCase().includes(qLower) ||
+        (a.city || "").toLowerCase().includes(qLower) ||
+        (a.name || "").toLowerCase().includes(qLower) ||
+        (a.state_name || a.state || "").toLowerCase().includes(qLower)
+      )
+    })
+    .slice(0, 14)
 
   return (
     <div ref={ref} style={{ position: "relative", flex: "1 1 200px", minWidth: 0, zIndex: open ? 40 : 1 }}>
@@ -53,13 +89,13 @@ export default function AirportPicker({ value, onChange, label = "Origin", exclu
             marginBottom: 4,
           }}
         >
-          {label}
+          {label} ({airports.length} India Airports)
         </div>
         {selected ? (
           <div>
             <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
               <span style={{ fontFamily: fonts.mono, fontSize: 20, fontWeight: 700, color: colors.textPrimary }}>
-                {selected.code}
+                {selected.iata || selected.code}
               </span>
               <span style={{ fontSize: 13, fontWeight: 600, color: colors.textSecondary }}>
                 {selected.city}
@@ -78,7 +114,12 @@ export default function AirportPicker({ value, onChange, label = "Origin", exclu
             </div>
           </div>
         ) : (
-          <div style={{ fontSize: 14, color: colors.textMuted }}>Select airport</div>
+          <div>
+            <div style={{ fontFamily: fonts.mono, fontSize: 18, fontWeight: 700, color: colors.textPrimary }}>
+              {upVal || "Select Airport"}
+            </div>
+            <div style={{ fontSize: 11, color: colors.textMuted }}>Search any Indian IATA airport</div>
+          </div>
         )}
         <span
           style={{
@@ -106,16 +147,16 @@ export default function AirportPicker({ value, onChange, label = "Origin", exclu
             border: `1px solid ${colors.borderStrong}`,
             borderRadius: 14,
             padding: 8,
-            maxHeight: 280,
+            maxHeight: 320,
             overflowY: "auto",
-            boxShadow: "0 20px 50px rgba(0,0,0,0.7)",
+            boxShadow: "0 20px 50px rgba(0,0,0,0.72)",
           }}
         >
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search IATA code, city, state..."
+            placeholder="Search IATA, city, or state (e.g. AYJ, Goa, Leh)..."
             style={{
               width: "100%",
               background: colors.bg,
@@ -133,49 +174,78 @@ export default function AirportPicker({ value, onChange, label = "Origin", exclu
               No matching Indian airports
             </div>
           ) : (
-            filtered.map((a) => (
-              <div
-                key={a.code}
-                onMouseDown={(e) => {
-                  e.preventDefault()
-                  onChange(a.code)
-                  setOpen(false)
-                  setQuery("")
-                }}
-                style={{
-                  padding: "9px 10px",
-                  borderRadius: 8,
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 10,
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(56,189,248,0.08)")}
-                onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            filtered.map((a) => {
+              const code = a.iata || a.code
+              const tInfo = TIER_LABEL[a.hub_tier] || TIER_LABEL[3]
+              const isSel = code === upVal
+              return (
+                <div
+                  key={code}
+                  onMouseDown={(e) => {
+                    e.preventDefault()
+                    onChange(code)
+                    setOpen(false)
+                    setQuery("")
+                  }}
+                  style={{
+                    padding: "9px 10px",
+                    borderRadius: 8,
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    background: isSel ? "rgba(56, 189, 248, 0.14)" : "transparent",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                    <span
+                      style={{
+                        fontFamily: fonts.mono,
+                        fontSize: 13,
+                        fontWeight: 700,
+                        color: colors.blue,
+                        minWidth: 34,
+                      }}
+                    >
+                      {code}
+                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 12.5, fontWeight: 600, color: colors.textPrimary }}>
+                        {a.city}{" "}
+                        <span style={{ fontSize: 11, fontWeight: 400, color: colors.textMuted }}>
+                          · {a.state_name || a.state}
+                        </span>
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 10.5,
+                          color: colors.textMuted,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {a.name}
+                      </div>
+                    </div>
+                  </div>
                   <span
                     style={{
                       fontFamily: fonts.mono,
-                      fontSize: 12,
-                      fontWeight: 700,
-                      color: colors.blue,
-                      background: "rgba(56,189,248,0.12)",
-                      padding: "4px 8px",
+                      fontSize: 9,
+                      color: tInfo.color,
+                      background: "rgba(255,255,255,0.04)",
+                      padding: "2px 6px",
                       borderRadius: 6,
+                      flexShrink: 0,
                     }}
                   >
-                    {a.code}
+                    {tInfo.text}
                   </span>
-                  <div>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: colors.textPrimary }}>{a.city}</div>
-                    <div style={{ fontSize: 11, color: colors.textMuted }}>{a.name}</div>
-                  </div>
                 </div>
-                <span style={{ fontSize: 10, color: colors.textMuted }}>{a.state}</span>
-              </div>
-            ))
+              )
+            })
           )}
         </div>
       )}

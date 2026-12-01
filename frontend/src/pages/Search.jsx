@@ -1,18 +1,24 @@
 import { useEffect, useState } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
-import { createAlert, fetchRoutePrediction, fetchSearchFares } from "../api"
+import {
+  createAlert,
+  fetchRoutePrediction,
+  fetchSearchFares,
+  triggerLiveFlightFetch,
+} from "../api"
 import AirportPicker from "../components/AirportPicker"
 import BookingPanel from "../components/BookingPanel"
 import DataOriginBadge from "../components/DataOriginBadge"
 import FlightRow from "../components/FlightRow"
 import GlassCard from "../components/GlassCard"
-import { IconBell, IconSparkles, IconSwap } from "../components/Icons"
+import { IconBell, IconPlane, IconSparkles, IconSwap } from "../components/Icons"
 import PredictionFanChart from "../components/PredictionFanChart"
 import Skeleton from "../components/Skeleton"
 import { colors, fonts, glass } from "../styles/theme"
 
 export default function Search() {
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 
   const [from, setFrom] = useState((searchParams.get("from") || "DEL").toUpperCase())
@@ -22,18 +28,21 @@ export default function Search() {
   )
   const [passengers, setPassengers] = useState(1)
 
+  const [searchMeta, setSearchMeta] = useState(null)
   const [results, setResults] = useState([])
-  const [matchType, setMatchType] = useState("")
   const [oracle, setOracle] = useState(null)
   const [searching, setSearching] = useState(false)
+  const [liveFetching, setLiveFetching] = useState(false)
+  const [liveFetchNote, setLiveFetchNote] = useState("")
   const [searched, setSearched] = useState(false)
   const [booking, setBooking] = useState(null)
 
   const [sortBy, setSortBy] = useState("fare")
   const [filterCarrier, setFilterCarrier] = useState("All")
+  const [nonstopOnly, setNonstopOnly] = useState(false)
 
   const [alertEmail, setAlertEmail] = useState("")
-  const [alertTarget, setAlertTarget] = useState(4000)
+  const [alertTarget, setAlertTarget] = useState(4500)
   const [alertDone, setAlertDone] = useState(false)
 
   async function runSearch(origCode = from, destCode = to, dt = date) {
@@ -41,19 +50,22 @@ export default function Search() {
     setSearching(true)
     setSearched(false)
     setAlertDone(false)
+    setLiveFetchNote("")
     try {
       const [searchRes, oracleRes] = await Promise.allSettled([
         fetchSearchFares(origCode, destCode, dt, 60),
         fetchRoutePrediction(origCode, destCode, dt),
       ])
       if (searchRes.status === "fulfilled") {
-        const fares = searchRes.value?.fares || []
-        setResults(fares)
-        setMatchType(searchRes.value?.match_type || "all_windows")
-        if (fares.length) {
-          setAlertTarget(Math.round((fares[0].total_fare || 4000) * 0.9))
+        const meta = searchRes.value
+        const flights = meta?.flights || meta?.fares || []
+        setSearchMeta(meta)
+        setResults(flights)
+        if (flights.length) {
+          setAlertTarget(Math.round((flights[0].total_fare || 4500) * 0.9))
         }
       } else {
+        setSearchMeta(null)
         setResults([])
       }
       if (oracleRes.status === "fulfilled") {
@@ -67,15 +79,43 @@ export default function Search() {
     }
   }
 
+  async function handleLiveFetchExact() {
+    if (!from || !to || from === to || liveFetching) return
+    setLiveFetching(true)
+    setLiveFetchNote("Launching live collector to fetch exact aircraft, flight numbers, and fares...")
+    try {
+      const res = await triggerLiveFlightFetch(from, to, date)
+      const flights = res?.flights || res?.fares || []
+      setSearchMeta(res)
+      setResults(flights)
+      if (res?.live_fetch_status === "scraped_live" && flights.length) {
+        setLiveFetchNote(`Live scrape complete — ${res.newly_scraped_count || flights.length} exact-date flights saved.`)
+      } else if (res?.live_fetch_status === "cache_hit") {
+        setLiveFetchNote("Showing verified exact-date cache scraped within the last 2 hours.")
+      } else {
+        setLiveFetchNote("Live fetch returned no new flights (airline/route may have no direct service on that date or rate limit hit). Use OTA links cleanly.")
+      }
+    } catch (err) {
+      setLiveFetchNote(`Live fetch failed: ${err.message}`)
+    } finally {
+      setLiveFetching(false)
+    }
+  }
+
   useEffect(() => {
     runSearch()
   }, [])
 
   const carriers = [...new Set(results.map((r) => r.carrier || "Domestic Airline"))]
   const filtered = results
-    .filter((r) => filterCarrier === "All" || (r.carrier || "Domestic Airline") === filterCarrier)
+    .filter((r) => {
+      if (filterCarrier !== "All" && (r.carrier || "Domestic Airline") !== filterCarrier) return false
+      if (nonstopOnly && (r.stops ?? 0) !== 0) return false
+      return true
+    })
     .sort((a, b) => {
       if (sortBy === "fare") return (a.total_fare || 0) - (b.total_fare || 0)
+      if (sortBy === "duration") return (a.duration_mins || 999) - (b.duration_mins || 999)
       return (a.carrier || "").localeCompare(b.carrier || "")
     })
 
@@ -109,15 +149,40 @@ export default function Search() {
         ? colors.amber
         : colors.blue
 
+  const isExact = Boolean(searchMeta?.is_exact_date)
+  const accuracyText =
+    searchMeta?.date_accuracy === "exact_date_live"
+      ? "EXACT DATE · LIVE"
+      : searchMeta?.date_accuracy === "exact_date_cached"
+        ? "EXACT DATE · CACHED"
+        : (searchMeta?.date_accuracy || "ESTIMATE").replace(/_/g, " ").toUpperCase()
+
   return (
     <div className="page-container" style={{ maxWidth: 1280, margin: "0 auto", padding: "32px 20px 80px" }}>
-      <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: fonts.display, fontSize: "clamp(24px, 4vw, 34px)", fontWeight: 800, color: colors.textPrimary, letterSpacing: "-0.02em", marginBottom: 6 }}>
-          Smart Flight Search & AI Fare Oracle
-        </h1>
-        <p style={{ fontSize: 13.5, color: colors.textSecondary }}>
-          Real fare records from Supabase paired with ML Buy-Now-vs-Wait guidance and 30-day prediction bands.
-        </p>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 12, marginBottom: 24 }}>
+        <div>
+          <h1 style={{ fontFamily: fonts.display, fontSize: "clamp(24px, 4vw, 34px)", fontWeight: 800, color: colors.textPrimary, letterSpacing: "-0.02em", marginBottom: 6 }}>
+            All-India Exact Date Search & ML Fare Oracle
+          </h1>
+          <p style={{ fontSize: 13.5, color: colors.textSecondary }}>
+            Search all 116+ scheduled Indian airports with exact travel-date live fetching, aircraft models, and 10-year DGCA ML predictions.
+          </p>
+        </div>
+        <button
+          onClick={() => navigate(`/airport/${from}`)}
+          style={{
+            background: "rgba(56,189,248,0.10)",
+            border: "1px solid rgba(56,189,248,0.28)",
+            borderRadius: 10,
+            color: colors.blue,
+            padding: "8px 14px",
+            fontSize: 12,
+            fontWeight: 600,
+            cursor: "pointer",
+          }}
+        >
+          Inspect {from} Hub Departures →
+        </button>
       </div>
 
       {/* Search Form */}
@@ -129,6 +194,7 @@ export default function Search() {
               setFrom(to)
               setTo(from)
             }}
+            aria-label="Swap airports"
             style={{
               background: colors.bgTertiary,
               border: `1px solid ${colors.borderStrong}`,
@@ -146,7 +212,7 @@ export default function Search() {
           <AirportPicker value={to} onChange={setTo} label="Destination" exclude={from} />
 
           <div style={{ background: colors.bgTertiary, border: `1px solid ${colors.borderStrong}`, borderRadius: 12, padding: "10px 14px", minWidth: 150 }}>
-            <div style={{ fontFamily: fonts.mono, fontSize: 9, color: colors.textMuted, textTransform: "uppercase", marginBottom: 3 }}>Travel Date</div>
+            <div style={{ fontFamily: fonts.mono, fontSize: 9, color: colors.textMuted, textTransform: "uppercase", marginBottom: 3 }}>Exact Travel Date</div>
             <input
               type="date"
               value={date}
@@ -194,7 +260,69 @@ export default function Search() {
 
       {searched && !searching && (
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          {/* AI Buy Now vs Wait Oracle */}
+          {/* Exact-Date Freshness + Live On-Demand Fetch Bar */}
+          <GlassCard
+            padding={14}
+            style={{
+              borderLeft: `3px solid ${isExact ? colors.green : colors.amber}`,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 12,
+            }}
+          >
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <span
+                  style={{
+                    fontFamily: fonts.mono,
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: isExact ? colors.green : colors.amber,
+                  }}
+                >
+                  {accuracyText}
+                </span>
+                <span style={{ fontSize: 12.5, color: colors.textSecondary }}>
+                  {from} → {to} ({searchMeta?.distance_km || "—"} km) · Target date: <strong>{date}</strong>
+                </span>
+              </div>
+              {liveFetchNote && (
+                <div style={{ fontSize: 11.5, color: colors.blue, marginTop: 4 }}>{liveFetchNote}</div>
+              )}
+              {!isExact && !liveFetchNote && (
+                <div style={{ fontSize: 11.5, color: colors.textMuted, marginTop: 3 }}>
+                  Exact {date} flights are not cached in DB yet — showing nearest advance-window benchmark or click to fetch live right now.
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={handleLiveFetchExact}
+              disabled={liveFetching}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 7,
+                background: liveFetching
+                  ? "rgba(56,189,248,0.12)"
+                  : "linear-gradient(135deg, #059669, #10b981)",
+                border: "none",
+                borderRadius: 10,
+                color: liveFetching ? colors.blue : "#fff",
+                padding: "9px 16px",
+                fontSize: 12.5,
+                fontWeight: 700,
+                cursor: liveFetching ? "wait" : "pointer",
+              }}
+            >
+              <IconPlane size={14} />
+              {liveFetching ? "Scraping Live Aircraft & Fares..." : isExact ? "Refresh Live Exact Date" : `Fetch Live Flights for ${date}`}
+            </button>
+          </GlassCard>
+
+          {/* AI Buy Now vs Wait Oracle + 10yr DGCA Pressure */}
           {oracle && (
             <GlassCard style={{ borderLeft: `3px solid ${actionColor}` }}>
               <div className="grid-2-col" style={{ alignItems: "center" }}>
@@ -216,12 +344,12 @@ export default function Search() {
                       }}
                     >
                       <IconSparkles size={13} />
-                      AI SIGNAL: {oracle.action.replace("_", " ")} · {oracle.confidence_pct}% CONFIDENCE
+                      ML SIGNAL: {oracle.action.replace("_", " ")} · {oracle.confidence_pct}% CONFIDENCE
                     </span>
                     <DataOriginBadge origin="ai_forecast" />
                   </div>
 
-                  <div style={{ fontFamily: fonts.display, fontSize: 20, fontWeight: 700, color: colors.textPrimary, marginBottom: 10 }}>
+                  <div style={{ fontFamily: fonts.display, fontSize: 19, fontWeight: 700, color: colors.textPrimary, marginBottom: 10 }}>
                     {oracle.headline}
                   </div>
 
@@ -246,6 +374,14 @@ export default function Search() {
                         ₹{oracle.five_day_expected_base_fare?.toLocaleString("en-IN")}
                       </div>
                     </div>
+                    {oracle.macro_dgca_forecast?.demand_pressure_score && (
+                      <div>
+                        <div style={{ fontSize: 9, color: colors.textMuted, textTransform: "uppercase" }}>10Y DGCA Pressure</div>
+                        <div style={{ fontSize: 17, fontWeight: 700, color: colors.amber }}>
+                          {oracle.macro_dgca_forecast.demand_pressure_score}/100
+                        </div>
+                      </div>
+                    )}
                     <div>
                       <div style={{ fontSize: 9, color: colors.textMuted, textTransform: "uppercase" }}>Sweet Spot</div>
                       <div style={{ fontSize: 17, fontWeight: 700, color: colors.blue }}>T+{oracle.optimal_window_days}d</div>
@@ -255,7 +391,7 @@ export default function Search() {
 
                 <div>
                   <div style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.textMuted, textTransform: "uppercase", marginBottom: 6 }}>
-                    30-Day AI Price Forecast Cone (P10 / P50 / P90 Base Fare)
+                    30-Day Calibrated ML Forecast Band (P10 / P50 / P90 Base Fare)
                   </div>
                   <PredictionFanChart series={oracle.forecast_series} height={200} />
                 </div>
@@ -266,6 +402,28 @@ export default function Search() {
           {/* Sidebar + Real Results */}
           <div className="search-sidebar-grid">
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <GlassCard padding={16}>
+                <div style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.textMuted, textTransform: "uppercase", marginBottom: 10 }}>
+                  Stops Filter
+                </div>
+                <button
+                  onClick={() => setNonstopOnly((v) => !v)}
+                  style={{
+                    width: "100%",
+                    padding: "8px 10px",
+                    borderRadius: 8,
+                    border: `1px solid ${nonstopOnly ? colors.green : colors.border}`,
+                    background: nonstopOnly ? "rgba(16,185,129,0.14)" : "transparent",
+                    color: nonstopOnly ? colors.green : colors.textSecondary,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  {nonstopOnly ? "✓ Nonstop Flights Only" : "Show Nonstop & 1-Stop"}
+                </button>
+              </GlassCard>
+
               <GlassCard padding={16}>
                 <div style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.textMuted, textTransform: "uppercase", marginBottom: 10 }}>
                   Carrier Filter
@@ -297,17 +455,17 @@ export default function Search() {
                 <div style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.textMuted, textTransform: "uppercase", marginBottom: 10 }}>
                   Sort Results
                 </div>
-                <div style={{ display: "flex", gap: 6 }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   {[
                     { k: "fare", label: "Lowest Fare" },
+                    { k: "duration", label: "Fastest Flight" },
                     { k: "carrier", label: "Airline A-Z" },
                   ].map((s) => (
                     <button
                       key={s.k}
                       onClick={() => setSortBy(s.k)}
                       style={{
-                        flex: 1,
-                        padding: "7px 8px",
+                        padding: "7px 10px",
                         borderRadius: 8,
                         border: `1px solid ${sortBy === s.k ? colors.blue : colors.border}`,
                         background: sortBy === s.k ? "rgba(56,189,248,0.12)" : "transparent",
@@ -315,6 +473,7 @@ export default function Search() {
                         fontSize: 11.5,
                         fontWeight: 600,
                         cursor: "pointer",
+                        textAlign: "left",
                       }}
                     >
                       {s.label}
@@ -377,22 +536,38 @@ export default function Search() {
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <div style={{ fontSize: 13.5, fontWeight: 600, color: colors.textPrimary }}>
-                  {filtered.length} real records found {passengers > 1 ? `· showing per-pax (×${passengers} = ₹${((filtered[0]?.total_fare || 0) * passengers).toLocaleString("en-IN")})` : ""}
+                  {filtered.length} flights found {passengers > 1 ? `· showing per-pax (×${passengers} = ₹${((filtered[0]?.total_fare || 0) * passengers).toLocaleString("en-IN")})` : ""}
                 </div>
                 <DataOriginBadge
-                  origin={filtered[0]?.source === "google_flights" ? "live" : "historical"}
-                  customLabel={matchType ? matchType.replace(/_/g, " ").toUpperCase() : "VERIFIED DB"}
+                  origin={isExact ? "live" : "historical"}
+                  customLabel={accuracyText}
                 />
               </div>
 
               {filtered.length === 0 ? (
                 <GlassCard style={{ textAlign: "center", padding: 36 }}>
                   <div style={{ fontSize: 15, fontWeight: 700, color: colors.textPrimary, marginBottom: 6 }}>
-                    No stored observations yet for {from} → {to}
+                    No cached observations yet for {from} → {to} on {date}
                   </div>
-                  <div style={{ fontSize: 13, color: colors.textSecondary }}>
-                    Core and extended corridors are populated automatically by the scheduled scraper (`python scraper/run_scraper.py {from} {to}`).
+                  <div style={{ fontSize: 13, color: colors.textSecondary, marginBottom: 16 }}>
+                    Click above to run a live exact-date fetch for this corridor, or check verified partner sites directly.
                   </div>
+                  <button
+                    onClick={handleLiveFetchExact}
+                    disabled={liveFetching}
+                    style={{
+                      background: "linear-gradient(135deg, #059669, #10b981)",
+                      border: "none",
+                      borderRadius: 10,
+                      color: "#fff",
+                      padding: "10px 20px",
+                      fontSize: 13,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {liveFetching ? "Fetching Live..." : `Fetch Live Flights for ${date} →`}
+                  </button>
                 </GlassCard>
               ) : (
                 filtered.map((f, idx) => (

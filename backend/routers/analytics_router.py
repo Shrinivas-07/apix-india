@@ -12,7 +12,7 @@ from backend.services.supabase_client import (
     get_latest_index_cloud,
     get_stats_cloud,
 )
-from scraper.routes import ALL_ROUTES, ROUTES
+from pipelines.routes_catalog import ALL_ROUTES, ROUTES
 
 router = APIRouter(prefix="/api", tags=["Analytics & Telemetry"])
 

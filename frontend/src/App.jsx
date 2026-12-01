@@ -9,18 +9,20 @@ import PageTransition from "./components/PageTransition"
 import Skeleton from "./components/Skeleton"
 import { gradients } from "./styles/theme"
 
-const Home      = lazy(() => import("./pages/Home"))
-const IndexPage = lazy(() => import("./pages/Index"))
-const RoutesPage= lazy(() => import("./pages/Routes"))
-const RoutePage = lazy(() => import("./pages/RoutePage"))
-const Search    = lazy(() => import("./pages/Search"))
-const Analytics = lazy(() => import("./pages/Analytics"))
-const Compare   = lazy(() => import("./pages/Compare"))
-const Backtest  = lazy(() => import("./pages/Backtest"))
-const ApiDocs   = lazy(() => import("./pages/ApiDocs"))
-const Alerts    = lazy(() => import("./pages/Alerts"))
-const Status    = lazy(() => import("./pages/Status"))
-const NotFound  = lazy(() => import("./pages/NotFound"))
+const Home       = lazy(() => import("./pages/Home"))
+const IndexPage  = lazy(() => import("./pages/Index"))
+const RoutesPage = lazy(() => import("./pages/Routes"))
+const RoutePage  = lazy(() => import("./pages/RoutePage"))
+const AirportHub = lazy(() => import("./pages/AirportHub"))
+const DgcaStats  = lazy(() => import("./pages/DgcaStats"))
+const Search     = lazy(() => import("./pages/Search"))
+const Analytics  = lazy(() => import("./pages/Analytics"))
+const Compare    = lazy(() => import("./pages/Compare"))
+const Backtest   = lazy(() => import("./pages/Backtest"))
+const ApiDocs    = lazy(() => import("./pages/ApiDocs"))
+const Alerts     = lazy(() => import("./pages/Alerts"))
+const Status     = lazy(() => import("./pages/Status"))
+const NotFound   = lazy(() => import("./pages/NotFound"))
 
 function PageLoader() {
   return (
@@ -71,6 +73,9 @@ export default function App() {
               <Route path="/index" element={<PageTransition><IndexPage /></PageTransition>} />
               <Route path="/routes" element={<PageTransition><RoutesPage /></PageTransition>} />
               <Route path="/route/:id" element={<PageTransition><RoutePage /></PageTransition>} />
+              <Route path="/airport" element={<PageTransition><AirportHub /></PageTransition>} />
+              <Route path="/airport/:iata" element={<PageTransition><AirportHub /></PageTransition>} />
+              <Route path="/dgca" element={<PageTransition><DgcaStats /></PageTransition>} />
               <Route path="/search" element={<PageTransition><Search /></PageTransition>} />
               <Route path="/compare" element={<PageTransition><Compare /></PageTransition>} />
               <Route path="/analytics" element={<PageTransition><Analytics /></PageTransition>} />

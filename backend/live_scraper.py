@@ -35,9 +35,9 @@ async def run_live_cycle() -> int:
         pass
 
     from backend.services.supabase_client import save_fares_cloud
-    from index.calculate_index import run_index_pipeline
-    from scraper.cleaner import clean_fares
-    from scraper.sites.google_flights import GoogleFlightsSession
+    from pipelines.index_engine.calculate_index import run_index_pipeline
+    from pipelines.scrapers.cleaner import clean_flight_offers
+    from pipelines.scrapers.providers.google_flights import GoogleFlightsSession
 
     total_saved = 0
     try:
@@ -46,7 +46,7 @@ async def run_live_cycle() -> int:
                 for window in LIVE_WINDOWS:
                     travel_date = (datetime.now() + timedelta(days=window)).strftime("%Y-%m-%d")
                     raw = await session.scrape(route["origin"], route["destination"], travel_date)
-                    cleaned = clean_fares(raw, route["origin"], route["destination"])
+                    cleaned = clean_flight_offers(raw, route["origin"], route["destination"])
                     if cleaned:
                         total_saved += save_fares_cloud(cleaned, advance_days=window)
                     await asyncio.sleep(SEARCH_DELAY)

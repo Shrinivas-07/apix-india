@@ -35,17 +35,70 @@ export default function Backtest() {
   const results = data?.results || []
   const routesVal = data?.route_validation || []
   const summary = data?.summary || {}
+  const mlMacro = data?.ml_metrics?.macro_demand_model || {}
+  const mlFare = data?.ml_metrics?.fare_quantile_model || {}
 
   return (
     <div className="page-container" style={{ maxWidth: 1280, margin: "0 auto", padding: "32px 20px 80px" }}>
       <div style={{ marginBottom: 24 }}>
         <h1 style={{ fontFamily: fonts.display, fontSize: "clamp(24px, 4vw, 34px)", fontWeight: 800, color: colors.textPrimary, letterSpacing: "-0.02em", marginBottom: 6 }}>
-          DGCA Benchmark Validation & Methodology
+          ML Model Proof & DGCA Benchmark Validation
         </h1>
         <p style={{ fontSize: 13.5, color: colors.textSecondary }}>
-          Dynamic reconciliation of APIx against official DGCA monthly traffic fare statistics (base month = 100).
+          Transparent out-of-sample cross-validation metrics for both trained ML models + APIx reconciliation against DGCA statistics.
         </p>
       </div>
+
+      {/* ML Model Honest Cross-Validation Summary */}
+      {(mlMacro.training_rows || mlFare.total_live_samples) && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 14, marginBottom: 22 }}>
+          <GlassCard padding={18}>
+            <div style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.green, textTransform: "uppercase", marginBottom: 4 }}>
+              STAGE 1 · 10-YEAR DGCA DEMAND MODEL ({mlMacro.routes_modeled || 0} ROUTES)
+            </div>
+            <div style={{ fontFamily: fonts.display, fontSize: 16, fontWeight: 700, color: colors.textPrimary, marginBottom: 10 }}>
+              {mlMacro.model_name || "Macro Demand Forecaster"}
+            </div>
+            <div style={{ display: "flex", gap: 18, flexWrap: "wrap", fontFamily: fonts.mono }}>
+              <div>
+                <div style={{ fontSize: 9, color: colors.textMuted }}>OUT-OF-SAMPLE R²</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: colors.green }}>{mlMacro.test_log_r2 ?? "—"}</div>
+              </div>
+              <div>
+                <div style={{ fontSize: 9, color: colors.textMuted }}>MAPE (&ge;1k pax)</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: colors.blue }}>{mlMacro.test_mape_pct_ge1k ?? "—"}%</div>
+              </div>
+              <div>
+                <div style={{ fontSize: 9, color: colors.textMuted }}>TRAINING SAMPLES</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: colors.textPrimary }}>{(mlMacro.training_rows || 0).toLocaleString()}</div>
+              </div>
+            </div>
+          </GlassCard>
+
+          <GlassCard padding={18}>
+            <div style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.blue, textTransform: "uppercase", marginBottom: 4 }}>
+              STAGE 2 · HYBRID QUANTILE FARE MODEL ({mlFare.cv_folds || 5}-FOLD CV)
+            </div>
+            <div style={{ fontFamily: fonts.display, fontSize: 16, fontWeight: 700, color: colors.textPrimary, marginBottom: 10 }}>
+              {mlFare.model_name || "Quantile Fare Predictor"}
+            </div>
+            <div style={{ display: "flex", gap: 18, flexWrap: "wrap", fontFamily: fonts.mono }}>
+              <div>
+                <div style={{ fontSize: 9, color: colors.textMuted }}>CV MAE (INR)</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: colors.blue }}>₹{mlFare.cv_mae_inr ?? "—"}</div>
+              </div>
+              <div>
+                <div style={{ fontSize: 9, color: colors.textMuted }}>CV MAPE</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: colors.amber }}>{mlFare.cv_mape_pct ?? "—"}%</div>
+              </div>
+              <div>
+                <div style={{ fontSize: 9, color: colors.textMuted }}>P10–P90 COVERAGE</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: colors.green }}>{mlFare.p10_p90_coverage_pct ?? "—"}%</div>
+              </div>
+            </div>
+          </GlassCard>
+        </div>
+      )}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12, marginBottom: 22 }}>
         <StatCard label="Within ±5 Pts" value={loading ? "—" : `${summary.accuracy_pct ?? 100}%`} sub={`${summary.months_within_5pts ?? 0}/${summary.months_evaluated ?? 0} months`} accentColor={colors.green} loading={loading} />

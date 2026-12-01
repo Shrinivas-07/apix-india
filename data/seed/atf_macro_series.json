@@ -1,0 +1,1150 @@
+{
+  "source": "Brent Crude (DataHub + Yahoo BZ=F) x USD/INR (Frankfurter ECB) ATF Parity Benchmark",
+  "count": 143,
+  "series": [
+    {
+      "price_date": "2015-01-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 36075.01,
+      "brent_usd": 52.99,
+      "usd_inr": 62.13,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2015-02-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 39064.07,
+      "brent_usd": 58.1,
+      "usd_inr": 62.06,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2015-03-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 38027.52,
+      "brent_usd": 55.89,
+      "usd_inr": 62.51,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2015-04-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 44701.95,
+      "brent_usd": 66.78,
+      "usd_inr": 62.75,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2015-05-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 44692.32,
+      "brent_usd": 65.56,
+      "usd_inr": 63.78,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2015-06-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 43532.86,
+      "brent_usd": 63.59,
+      "usd_inr": 63.84,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2015-07-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 36489.01,
+      "brent_usd": 52.21,
+      "usd_inr": 63.66,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2015-08-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 38520.96,
+      "brent_usd": 54.15,
+      "usd_inr": 65.1,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2015-09-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 35521.66,
+      "brent_usd": 48.37,
+      "usd_inr": 66.21,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2015-10-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 35655.3,
+      "brent_usd": 49.56,
+      "usd_inr": 65.08,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2015-11-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 32908.34,
+      "brent_usd": 44.27,
+      "usd_inr": 66.17,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2015-12-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 28653.15,
+      "brent_usd": 37.28,
+      "usd_inr": 66.55,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2016-01-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 27387.64,
+      "brent_usd": 34.74,
+      "usd_inr": 67.41,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2016-02-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 28535.1,
+      "brent_usd": 35.97,
+      "usd_inr": 68.26,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2016-03-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 30309.27,
+      "brent_usd": 39.6,
+      "usd_inr": 66.95,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2016-04-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 35514.09,
+      "brent_usd": 48.13,
+      "usd_inr": 66.48,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2016-05-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 34865.69,
+      "brent_usd": 46.74,
+      "usd_inr": 66.93,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2016-06-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 36943.23,
+      "brent_usd": 49.68,
+      "usd_inr": 67.29,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2016-07-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 32253.77,
+      "brent_usd": 42.46,
+      "usd_inr": 67.19,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2016-08-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 35052.28,
+      "brent_usd": 47.04,
+      "usd_inr": 66.92,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2016-09-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 36240.53,
+      "brent_usd": 49.06,
+      "usd_inr": 66.73,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2016-10-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 35756.02,
+      "brent_usd": 48.3,
+      "usd_inr": 66.73,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2016-11-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 37657.02,
+      "brent_usd": 50.47,
+      "usd_inr": 67.66,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2016-12-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 41437.75,
+      "brent_usd": 56.13,
+      "usd_inr": 67.86,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2017-01-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 40575.87,
+      "brent_usd": 54.58,
+      "usd_inr": 68.1,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2017-02-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 40554.84,
+      "brent_usd": 55.59,
+      "usd_inr": 66.98,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2017-03-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 38116.96,
+      "brent_usd": 52.83,
+      "usd_inr": 65.82,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2017-04-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 36697.45,
+      "brent_usd": 51.73,
+      "usd_inr": 64.54,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2017-05-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 35771.94,
+      "brent_usd": 50.31,
+      "usd_inr": 64.45,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2017-06-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 34300.35,
+      "brent_usd": 47.92,
+      "usd_inr": 64.45,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2017-07-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 37218.52,
+      "brent_usd": 52.65,
+      "usd_inr": 64.46,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2017-08-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 36782.09,
+      "brent_usd": 52.38,
+      "usd_inr": 63.99,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2017-09-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 40229.9,
+      "brent_usd": 57.54,
+      "usd_inr": 64.46,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2017-10-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 40591.96,
+      "brent_usd": 57.51,
+      "usd_inr": 65.07,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2017-11-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 44209.19,
+      "brent_usd": 63.57,
+      "usd_inr": 64.85,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2017-12-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 45674.25,
+      "brent_usd": 66.6,
+      "usd_inr": 64.27,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2018-01-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 46723.45,
+      "brent_usd": 69.05,
+      "usd_inr": 63.65,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2018-02-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 45290.24,
+      "brent_usd": 65.78,
+      "usd_inr": 64.44,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2018-03-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 48516.78,
+      "brent_usd": 70.27,
+      "usd_inr": 65.06,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2018-04-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 50148.96,
+      "brent_usd": 72.11,
+      "usd_inr": 65.7,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2018-05-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 55097.56,
+      "brent_usd": 77.59,
+      "usd_inr": 67.55,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2018-06-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 56491.45,
+      "brent_usd": 79.44,
+      "usd_inr": 67.79,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2018-07-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 53859.09,
+      "brent_usd": 74.25,
+      "usd_inr": 68.72,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2018-08-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 56689.18,
+      "brent_usd": 77.42,
+      "usd_inr": 69.64,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2018-09-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 62454.82,
+      "brent_usd": 82.72,
+      "usd_inr": 72.23,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2018-10-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 58557.52,
+      "brent_usd": 75.47,
+      "usd_inr": 73.62,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2018-11-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 45581.64,
+      "brent_usd": 58.71,
+      "usd_inr": 71.75,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2018-12-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 41668.79,
+      "brent_usd": 53.8,
+      "usd_inr": 70.82,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2019-01-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 47115.74,
+      "brent_usd": 61.89,
+      "usd_inr": 70.78,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2019-02-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 50232.57,
+      "brent_usd": 66.03,
+      "usd_inr": 71.23,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2019-03-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 50586.8,
+      "brent_usd": 68.39,
+      "usd_inr": 69.51,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2019-04-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 53438.36,
+      "brent_usd": 72.8,
+      "usd_inr": 69.41,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2019-05-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 48204.08,
+      "brent_usd": 64.49,
+      "usd_inr": 69.81,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2019-06-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 49308.1,
+      "brent_usd": 66.55,
+      "usd_inr": 69.43,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2019-07-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 47918.77,
+      "brent_usd": 65.17,
+      "usd_inr": 68.75,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2019-08-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 46382.65,
+      "brent_usd": 60.43,
+      "usd_inr": 71.17,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2019-09-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 48169.65,
+      "brent_usd": 62.83,
+      "usd_inr": 71.4,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2019-10-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 46162.19,
+      "brent_usd": 60.23,
+      "usd_inr": 71.04,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2019-11-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 47943.76,
+      "brent_usd": 62.43,
+      "usd_inr": 71.47,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2019-12-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 51067.74,
+      "brent_usd": 67.31,
+      "usd_inr": 71.18,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2020-01-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 44914.81,
+      "brent_usd": 58.16,
+      "usd_inr": 71.29,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2020-02-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 39833.95,
+      "brent_usd": 50.52,
+      "usd_inr": 71.51,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2020-03-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 28336.55,
+      "brent_usd": 32.01,
+      "usd_inr": 74.53,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2020-04-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 24071.19,
+      "brent_usd": 25.27,
+      "usd_inr": 76.22,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2020-05-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 31170.07,
+      "brent_usd": 35.33,
+      "usd_inr": 75.67,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2020-06-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 35400.85,
+      "brent_usd": 41.15,
+      "usd_inr": 75.72,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2020-07-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 36565.7,
+      "brent_usd": 43.3,
+      "usd_inr": 74.92,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2020-08-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 37820.66,
+      "brent_usd": 45.28,
+      "usd_inr": 74.6,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2020-09-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 34245.79,
+      "brent_usd": 40.95,
+      "usd_inr": 73.55,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2020-10-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 31789.16,
+      "brent_usd": 37.46,
+      "usd_inr": 73.54,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2020-11-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 35791.53,
+      "brent_usd": 42.69,
+      "usd_inr": 74.22,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2020-12-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 41915.26,
+      "brent_usd": 51.8,
+      "usd_inr": 73.63,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2021-01-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 44475.06,
+      "brent_usd": 55.88,
+      "usd_inr": 73.12,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2021-02-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 51409.31,
+      "brent_usd": 66.13,
+      "usd_inr": 72.8,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2021-03-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 49621.59,
+      "brent_usd": 63.54,
+      "usd_inr": 72.82,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2021-04-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 53514.48,
+      "brent_usd": 67.25,
+      "usd_inr": 74.65,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2021-05-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 54146.8,
+      "brent_usd": 69.63,
+      "usd_inr": 73.21,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2021-06-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 58278.78,
+      "brent_usd": 75.13,
+      "usd_inr": 73.57,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2021-07-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 59893.68,
+      "brent_usd": 76.33,
+      "usd_inr": 74.53,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2021-08-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 55612.93,
+      "brent_usd": 70.75,
+      "usd_inr": 74.12,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2021-09-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 60686.2,
+      "brent_usd": 78.52,
+      "usd_inr": 73.6,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2021-10-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 65995.34,
+      "brent_usd": 84.38,
+      "usd_inr": 74.95,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2021-11-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 55747.48,
+      "brent_usd": 70.57,
+      "usd_inr": 74.47,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2021-12-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 61596.45,
+      "brent_usd": 77.78,
+      "usd_inr": 75.35,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2022-01-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 70403.56,
+      "brent_usd": 91.21,
+      "usd_inr": 74.44,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2022-02-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 77909.58,
+      "brent_usd": 100.99,
+      "usd_inr": 74.97,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2022-03-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 84258.61,
+      "brent_usd": 107.91,
+      "usd_inr": 76.23,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2022-04-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 85232.9,
+      "brent_usd": 109.34,
+      "usd_inr": 76.17,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2022-05-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 89462.89,
+      "brent_usd": 113.34,
+      "usd_inr": 77.31,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2022-06-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 91462.18,
+      "brent_usd": 114.81,
+      "usd_inr": 78.09,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2022-07-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 89580.52,
+      "brent_usd": 110.01,
+      "usd_inr": 79.6,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2022-08-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 79239.25,
+      "brent_usd": 96.49,
+      "usd_inr": 79.54,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2022-09-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 73397.67,
+      "brent_usd": 87.96,
+      "usd_inr": 80.24,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2022-10-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 80742.44,
+      "brent_usd": 94.83,
+      "usd_inr": 82.36,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2022-11-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 72758.44,
+      "brent_usd": 85.43,
+      "usd_inr": 81.7,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2022-12-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 73831.3,
+      "brent_usd": 85.91,
+      "usd_inr": 82.48,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2023-01-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 70609.5,
+      "brent_usd": 82.5,
+      "usd_inr": 81.86,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2023-02-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 72344.68,
+      "brent_usd": 83.89,
+      "usd_inr": 82.6,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2023-03-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 68850.9,
+      "brent_usd": 79.77,
+      "usd_inr": 82.31,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2023-04-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 68411.41,
+      "brent_usd": 79.54,
+      "usd_inr": 82.0,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2023-05-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 63267.59,
+      "brent_usd": 72.66,
+      "usd_inr": 82.32,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2023-06-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 64942.35,
+      "brent_usd": 74.9,
+      "usd_inr": 82.21,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2023-07-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 73261.21,
+      "brent_usd": 85.56,
+      "usd_inr": 82.15,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2023-08-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 74887.32,
+      "brent_usd": 86.86,
+      "usd_inr": 82.82,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2023-09-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 81809.58,
+      "brent_usd": 95.31,
+      "usd_inr": 83.06,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2023-10-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 78213.09,
+      "brent_usd": 90.6,
+      "usd_inr": 83.21,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2023-11-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 72096.89,
+      "brent_usd": 82.83,
+      "usd_inr": 83.28,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2023-12-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 67490.24,
+      "brent_usd": 77.04,
+      "usd_inr": 83.28,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2024-01-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 71060.44,
+      "brent_usd": 81.71,
+      "usd_inr": 83.11,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2024-02-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 72454.72,
+      "brent_usd": 83.62,
+      "usd_inr": 82.97,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2024-03-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 75550.8,
+      "brent_usd": 87.48,
+      "usd_inr": 83.01,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2024-04-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 76208.53,
+      "brent_usd": 87.86,
+      "usd_inr": 83.4,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2024-05-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 71219.61,
+      "brent_usd": 81.62,
+      "usd_inr": 83.38,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2024-06-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 75116.21,
+      "brent_usd": 86.41,
+      "usd_inr": 83.47,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2024-07-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 70688.71,
+      "brent_usd": 80.72,
+      "usd_inr": 83.6,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2024-08-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 69411.68,
+      "brent_usd": 78.8,
+      "usd_inr": 83.91,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2024-09-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 65501.68,
+      "brent_usd": 74.02,
+      "usd_inr": 83.81,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2024-10-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 64983.22,
+      "brent_usd": 73.16,
+      "usd_inr": 84.03,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2024-11-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 65061.11,
+      "brent_usd": 72.94,
+      "usd_inr": 84.36,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2024-12-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 66286.19,
+      "brent_usd": 73.86,
+      "usd_inr": 84.98,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2025-01-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 69698.72,
+      "brent_usd": 76.76,
+      "usd_inr": 86.29,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2025-02-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 67327.58,
+      "brent_usd": 73.18,
+      "usd_inr": 87.04,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2025-03-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 68214.81,
+      "brent_usd": 74.74,
+      "usd_inr": 86.52,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2025-04-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 57973.22,
+      "brent_usd": 63.12,
+      "usd_inr": 85.58,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2025-05-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 58384.94,
+      "brent_usd": 63.9,
+      "usd_inr": 85.25,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2025-06-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 65055.67,
+      "brent_usd": 71.44,
+      "usd_inr": 85.95,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2025-07-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 66111.84,
+      "brent_usd": 72.53,
+      "usd_inr": 86.16,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2025-08-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 63497.06,
+      "brent_usd": 68.12,
+      "usd_inr": 87.56,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2025-09-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 63105.76,
+      "brent_usd": 67.02,
+      "usd_inr": 88.3,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2025-10-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 61544.3,
+      "brent_usd": 65.07,
+      "usd_inr": 88.42,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2025-11-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 60256.27,
+      "brent_usd": 63.2,
+      "usd_inr": 88.85,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2025-12-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 59035.27,
+      "brent_usd": 60.85,
+      "usd_inr": 90.03,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2026-01-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 68136.02,
+      "brent_usd": 70.69,
+      "usd_inr": 90.88,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2026-02-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 68226.99,
+      "brent_usd": 70.89,
+      "usd_inr": 90.77,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2026-03-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 98420.73,
+      "brent_usd": 103.13,
+      "usd_inr": 92.88,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2026-04-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 108819.67,
+      "brent_usd": 114.01,
+      "usd_inr": 93.52,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2026-05-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 91135.68,
+      "brent_usd": 92.05,
+      "usd_inr": 95.55,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2026-06-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 73194.89,
+      "brent_usd": 72.92,
+      "usd_inr": 94.93,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2026-07-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 89635.79,
+      "brent_usd": 90.12,
+      "usd_inr": 95.83,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2026-08-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 89617.75,
+      "brent_usd": 90.49,
+      "usd_inr": 95.45,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2026-09-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 101530.07,
+      "brent_usd": 103.53,
+      "usd_inr": 95.47,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2026-10-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 114471.43,
+      "brent_usd": 117.64,
+      "usd_inr": 95.53,
+      "source": "brent_usdinr_parity_benchmark"
+    },
+    {
+      "price_date": "2026-12-01",
+      "city": "India Benchmark",
+      "atf_inr_per_kl": 88297.28,
+      "brent_usd": 92.13,
+      "usd_inr": 92.5,
+      "source": "brent_usdinr_parity_benchmark"
+    }
+  ]
+}

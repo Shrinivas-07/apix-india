@@ -15,15 +15,16 @@ import {
 } from "./Icons"
 
 const PRIMARY_LINKS = [
-  { to: "/",          label: "Overview" },
-  { to: "/search",    label: "Search" },
-  { to: "/routes",    label: "Corridors" },
-  { to: "/index",     label: "APIx Index" },
-  { to: "/analytics", label: "Intelligence" },
-  { to: "/compare",   label: "Compare" },
-  { to: "/backtest",  label: "DGCA Proof" },
-  { to: "/alerts",    label: "Alerts" },
-  { to: "/api",       label: "API & SaaS" },
+  { to: "/",            label: "Overview" },
+  { to: "/search",      label: "Search" },
+  { to: "/airport/DEL", label: "Airports" },
+  { to: "/routes",      label: "Corridors" },
+  { to: "/dgca",        label: "Govt 10Y" },
+  { to: "/index",       label: "APIx" },
+  { to: "/analytics",   label: "Analytics" },
+  { to: "/backtest",    label: "ML & Proof" },
+  { to: "/alerts",      label: "Alerts" },
+  { to: "/api",         label: "API" },
 ]
 
 export default function Navbar({ apix, onOpenCopilot }) {
