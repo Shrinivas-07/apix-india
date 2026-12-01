@@ -16,13 +16,14 @@ from backend.services.analytics_service import (
     get_full_analytics_payload,
     get_route_detail_analytics,
 )
+from backend.services.ml_forecast_service import predict_corridor_ml
 from backend.services.supabase_client import (
     fetch_all_raw_fares,
     fetch_daily_index_all,
     get_latest_index_cloud,
     get_stats_cloud,
 )
-from scraper.routes import AIRPORT_DIRECTORY, ALL_ROUTES, ROUTES, get_route_config
+from pipelines.routes_catalog import AIRPORT_DIRECTORY, ALL_ROUTES, ROUTES, get_route_config
 
 # Festival peak windows (month, day_start, day_end, name, multiplier)
 FESTIVAL_WINDOWS = [
@@ -56,8 +57,40 @@ def predict_route_oracle(
     """
     orig, dest = origin.upper(), destination.upper()
     detail = get_route_detail_analytics(orig, dest)
-    if not detail:
+    ml_pred = None
+    try:
+        ml_pred = predict_corridor_ml(orig, dest, travel_date=travel_date)
+    except Exception:
+        ml_pred = None
+
+    if not detail and not ml_pred:
         return None
+    if not detail and ml_pred:
+        pband = ml_pred["predicted_band_inr"]
+        return {
+            "route": ml_pred["route"],
+            "name": f"{ml_pred['origin_city']} -> {ml_pred['destination_city']}",
+            "travel_date": ml_pred["travel_date"],
+            "days_to_departure": ml_pred["days_until_departure"],
+            "action": ml_pred["action"],
+            "headline": ml_pred["headline"],
+            "confidence_pct": ml_pred["confidence_pct"],
+            "current_expected_base_fare": pband["p50"],
+            "five_day_expected_base_fare": pband["p50"] + ml_pred["expected_5d_delta_inr"],
+            "expected_delta_inr": ml_pred["expected_5d_delta_inr"],
+            "optimal_window_days": 15,
+            "momentum_pct": 0.0,
+            "volatility_pct": 9.5,
+            "drivers": [
+                f"10-year DGCA route demand pressure: {ml_pred['macro_dgca_forecast']['demand_pressure_score']}/100",
+                f"Quantile range P10–P90: INR {pband['p10']:,} to INR {pband['p90']:,}",
+            ],
+            "forecast_series": [
+                {"date": f["label"], "iso_date": f["date"], "advance_days": f["day_offset"], "p10": f["p10"], "p50": f["p50"], "p90": f["p90"]}
+                for f in ml_pred["forecast_30d"]
+            ],
+            "macro_dgca_forecast": ml_pred["macro_dgca_forecast"],
+        }
 
     curve = detail["lead_time_curve"]
     curve_map = {c["advance_days"]: c["avg_fare"] for c in curve}
@@ -190,6 +223,8 @@ def predict_route_oracle(
         "volatility_pct": volatility_pct,
         "drivers": drivers,
         "forecast_series": forecast_series,
+        "macro_dgca_forecast": ml_pred.get("macro_dgca_forecast") if ml_pred else None,
+        "ml_predicted_band_inr": ml_pred.get("predicted_band_inr") if ml_pred else None,
     }
 
 

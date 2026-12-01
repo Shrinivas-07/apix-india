@@ -1,4 +1,4 @@
-name: Daily Airfare Scrape
+name: Daily Airfare Scrape & Index
 
 on:
   schedule:
@@ -6,13 +6,18 @@ on:
   workflow_dispatch:
     inputs:
       tier:
-        description: 'Route tier to scrape (core = 8 CPI routes, all = 20 routes)'
+        description: 'Route tier to scrape (core = 8 CPI, tier1 = top metros, regional = Tier 1+2)'
         required: false
-        default: 'core'
+        default: 'tier1'
         type: choice
         options:
           - core
-          - all
+          - tier1
+          - regional
+      airport:
+        description: 'Optional single origin airport hub IATA (e.g. DEL, BOM, BLR) overriding tier'
+        required: false
+        default: ''
       concurrency:
         description: 'Parallel browser tabs (1-3)'
         required: false
@@ -28,6 +33,8 @@ jobs:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      AMADEUS_CLIENT_ID: ${{ secrets.AMADEUS_CLIENT_ID }}
+      AMADEUS_CLIENT_SECRET: ${{ secrets.AMADEUS_CLIENT_SECRET }}
 
     steps:
       - name: Checkout repository
@@ -53,50 +60,38 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install Python packages
+      - name: Install dependencies & Chromium
         run: |
           pip install --upgrade pip
           pip install -r requirements.txt
-
-      - name: Install Chromium browser
-        run: |
           python -m playwright install chromium --with-deps
 
-      - name: Verify headless browser
-        run: |
-          python -c "
-          from playwright.sync_api import sync_playwright
-          with sync_playwright() as p:
-              b = p.chromium.launch(headless=True)
-              page = b.new_page()
-              page.goto('https://example.com')
-              print('Browser OK:', page.title())
-              b.close()
-          "
+      - name: Sync Indian airports catalog
+        run: python -m pipelines.etl.sync_airports
 
-      - name: Run flight fare scraper
+      - name: Run airport-hub & corridor scraper
         run: |
-          TIER="${{ github.event.inputs.tier || 'core' }}"
+          HUB="${{ github.event.inputs.airport }}"
+          TIER="${{ github.event.inputs.tier || 'tier1' }}"
           CONC="${{ github.event.inputs.concurrency || '2' }}"
-          echo "Starting scrape (tier=$TIER concurrency=$CONC) at $(date -u)"
-          python scraper/run_scraper.py --tier "$TIER" --concurrency "$CONC" --fail-on-empty
+          if [ -n "$HUB" ]; then
+            python -m pipelines.scrapers.airport_hub_runner --airport "$HUB" --windows 1,7,15 --max-routes 15 --concurrency "$CONC"
+          else
+            python -m pipelines.scrapers.airport_hub_runner --tier "$TIER" --windows 1,7,15,30 --max-routes 16 --concurrency "$CONC"
+          fi
 
-      - name: Compute APIx & route daily rollups
+      - name: Compute APIx index & walk-forward backtest
         run: |
-          echo "Computing APIx from Supabase at $(date -u)"
-          python index/calculate_index.py --days 3
-          python index/backtest.py
+          python -m pipelines.index_engine.calculate_index --days 3
+          python -m pipelines.index_engine.backtest
 
-      - name: Publish job summary & verify cloud sync
+      - name: Publish job summary
         run: |
           python -c "
           import os, sys
           sys.path.insert(0, '.')
           from backend.services.supabase_client import get_stats_cloud
           stats = get_stats_cloud()
-          print('=== SUPABASE SYNC SUMMARY ===')
-          for k, v in stats.items():
-              print(f'  {k}: {v}')
           summary_path = os.getenv('GITHUB_STEP_SUMMARY')
           if summary_path:
               with open(summary_path, 'a', encoding='utf-8') as f:

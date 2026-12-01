@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import { fetchRouteDetail, fetchRoutePrediction } from "../api"
+import { fetchDgcaRoute, fetchRouteDetail, fetchRoutePrediction } from "../api"
 import BookingPanel from "../components/BookingPanel"
 import DataOriginBadge from "../components/DataOriginBadge"
 import FareRangeChart from "../components/FareRangeChart"
@@ -32,16 +32,18 @@ export default function RoutePage() {
   const [loading, setLoading] = useState(true)
   const [detail, setDetail] = useState(null)
   const [oracle, setOracle] = useState(null)
+  const [dgcaRoute, setDgcaRoute] = useState(null)
   const [tab, setTab] = useState("overview")
   const [selectedDay, setSelectedDay] = useState(null)
   const [booking, setBooking] = useState(null)
 
   useEffect(() => {
     setLoading(true)
-    Promise.allSettled([fetchRouteDetail(from, to), fetchRoutePrediction(from, to)])
-      .then(([dRes, oRes]) => {
+    Promise.allSettled([fetchRouteDetail(from, to), fetchRoutePrediction(from, to), fetchDgcaRoute(from, to)])
+      .then(([dRes, oRes, gRes]) => {
         if (dRes.status === "fulfilled") setDetail(dRes.value)
         if (oRes.status === "fulfilled") setOracle(oRes.value)
+        if (gRes.status === "fulfilled") setDgcaRoute(gRes.value)
       })
       .finally(() => setLoading(false))
   }, [from, to])
@@ -393,6 +395,31 @@ export default function RoutePage() {
                 </div>
                 <FareRangeChart data={curve} height={240} />
               </GlassCard>
+
+              {dgcaRoute?.monthly_history?.length > 0 && (
+                <GlassCard>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+                    <div>
+                      <div style={{ fontFamily: fonts.display, fontSize: 16, fontWeight: 700, color: colors.textPrimary }}>
+                        10-Year DGCA City-Pair Passenger Volume ({from} → {to})
+                      </div>
+                      <div style={{ fontSize: 12, color: colors.textSecondary }}>
+                        {dgcaRoute.months_available} months official traffic · Trailing 12m: {(dgcaRoute.trailing_12m_passengers / 1000).toFixed(0)}k pax
+                        {dgcaRoute.yoy_growth_pct != null ? ` (${dgcaRoute.yoy_growth_pct > 0 ? "+" : ""}${dgcaRoute.yoy_growth_pct}% YoY)` : ""}
+                      </div>
+                    </div>
+                  </div>
+                  <ResponsiveContainer width="100%" height={240}>
+                    <AreaChart data={dgcaRoute.monthly_history} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.07)" />
+                      <XAxis dataKey="ym" minTickGap={30} tick={{ fontSize: 10, fill: colors.textMuted, fontFamily: fonts.mono }} axisLine={false} />
+                      <YAxis tickFormatter={(v) => `${Math.round(v / 1000)}k`} tick={{ fontSize: 10, fill: colors.textMuted, fontFamily: fonts.mono }} axisLine={false} />
+                      <Tooltip formatter={(v) => [Number(v).toLocaleString("en-IN"), "DGCA Passengers"]} contentStyle={{ ...glass.strong, borderRadius: 12, border: "none" }} />
+                      <Area type="monotone" dataKey="passengers" stroke={colors.green} strokeWidth={2} fill="rgba(16,185,129,0.18)" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </GlassCard>
+              )}
             </div>
           )}
         </>

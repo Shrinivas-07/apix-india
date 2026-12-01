@@ -16,7 +16,7 @@ from backend.services.supabase_client import (
     get_index_history_cloud,
     get_latest_index_cloud,
 )
-from index.backtest import run_backtest
+from pipelines.index_engine.backtest import run_backtest
 
 router = APIRouter(prefix="/api", tags=["Index & Benchmarks"])
 

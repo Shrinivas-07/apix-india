@@ -13,9 +13,8 @@ from backend.services.supabase_client import (
     fetch_daily_index_all,
     get_latest_index_cloud,
 )
-from index.backtest import load_dgca_data, run_backtest
-from scraper.routes import (
-    ADVANCE_WINDOWS,
+from pipelines.index_engine.backtest import load_dgca_data, run_backtest
+from pipelines.routes_catalog import (
     ALL_ROUTES,
     CORE_ROUTE_KEYS,
     ROUTES,

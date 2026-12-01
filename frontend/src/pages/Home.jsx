@@ -224,7 +224,7 @@ export default function Home({ onOpenCopilot }) {
             <IconSearch size={14} color={colors.blue} />
             Search Real Fares & Run AI Buy-vs-Wait Oracle
           </div>
-          <span style={{ fontSize: 11, color: colors.textMuted }}>Supports 16+ Indian hubs</span>
+          <span style={{ fontSize: 11, color: colors.textMuted }}>All 116+ scheduled Indian airports</span>
         </div>
 
         <div style={{ display: "flex", gap: 10, alignItems: "stretch", flexWrap: "wrap" }}>
@@ -372,10 +372,10 @@ export default function Home({ onOpenCopilot }) {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
             <div>
               <div style={{ fontFamily: fonts.display, fontSize: 17, fontWeight: 700, color: colors.textPrimary }}>
-                Pan-India Aviation Corridor Map
+                All-India GeoJSON Aviation Network
               </div>
               <div style={{ fontSize: 12, color: colors.textSecondary, marginTop: 2 }}>
-                Live pricing heat across core CPI hubs & extended domestic sectors
+                Click any airport node to inspect hub departures or click corridors for live fares
               </div>
             </div>
             <div style={{ display: "flex", gap: 10, fontFamily: fonts.mono, fontSize: 10 }}>

@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 
 from backend.core.cache import shared_cache
 from backend.core.config import settings
-from scraper.routes import ALL_ROUTES, ROUTES, get_route_bounds
+from pipelines.routes_catalog import ALL_ROUTES, ROUTES, get_route_bounds
 
 SUPABASE_URL = settings.supabase_url
 SUPABASE_KEY = settings.active_supabase_key

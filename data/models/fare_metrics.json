@@ -1,0 +1,10 @@
+{
+  "model_name": "APIx Hybrid Quantile Fare Predictor (Verified Live Fares + 10yr DGCA + ATF)",
+  "total_live_samples": 1182,
+  "cv_folds": 5,
+  "cv_mae_inr": 1059.6,
+  "cv_mape_pct": 12.28,
+  "p10_p90_coverage_pct": 70.5,
+  "routes_in_live_train": 21,
+  "trained_at": "2026-12-01T22:31:41.045747"
+}

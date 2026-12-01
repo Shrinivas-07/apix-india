@@ -1,207 +1,31 @@
-# APIx REST API Documentation
+# FareSync APIx v3.0 — REST & WebSocket API Reference
 
-## Overview
-
-The APIx API provides programmatic access to India's Real-time Airfare Price Index. 
-Designed for consumption by NSO statisticians and RBI analysts.
-
-## Base URL
-
-
-https://apix-india-api.onrender.com
-
-
-
-## Authentication
-
-Currently open access (no API key required for prototype).
-Production deployment would use API key authentication.
-
-## Rate Limiting
-
-Please limit requests to 60 per minute.
-
-## Endpoints
-
-### 1. Health Check
-
-```http
-GET /
-```
-
-Confirms API is running and returns version info.
-
-**Example Response:**
-```json
-{
-  "status": "ok",
-  "service": "APIx — India Airfare Price Index",
-  "version": "1.0.0",
-  "timestamp": "2026-09-15T10:30:00.123456",
-  "database": "supabase"
-}
-```
+Base URL (local): `http://127.0.0.1:8000`
 
 ---
 
-### 2. Latest Index
+## 1. All-India Airports & Hub Network
+- `GET /api/airports?q=&tier=&scheduled_only=true&limit=200` — Searchable directory of **116 scheduled / 165 IATA** Indian airports with state, coordinates, annual DGCA footfall, and hub tier.
+- `GET /api/airports/{iata}/hub` — Outbound DGCA corridors, latest scraped minimum fares, observed aircraft fleet mix, and 10-year monthly airport passenger history.
+- `GET /api/network/routes?limit=150` — Top active commercial corridors discovered from DGCA data.
 
-```http
-GET /api/index/latest
-```
+## 2. Exact-Date Flight Search & On-Demand Live Scrape
+- `GET /api/flights/search?origin=DEL&destination=BOM&date=YYYY-MM-DD` *(alias: `/api/search`)* — Returns exact-date offers (`flight_number`, `aircraft_type`, timings, stops, layovers, CO2, baggage, base/tax split, verified booking links) and transparent `date_accuracy` badge (`exact_date_live`, `exact_date_cached`, or `window_estimate_*`).
+- `POST /api/flights/live-fetch` — Body `{"origin":"DEL","destination":"AYJ","travel_date":"2026-12-20"}`. Triggers singleflight live Playwright/Amadeus scrape for any Indian airport pair & exact date, saving results to DB immediately.
+- `GET /api/booking-links?origin=DEL&destination=BOM&date=YYYY-MM-DD&carrier=IndiGo` — Returns verified OTA deep links + formatted itinerary copy string for direct airline portals.
 
-Returns today's national APIx value with full route breakdown.
-This is the primary endpoint for CPI integration.
+## 3. Government DGCA 10+ Year Data & ATF Macro Series
+- `GET /api/dgca/overview` — 2015–2026 scheduled domestic system passengers, PLF, airline shares, top airports/corridors, and Brent/USD-INR ATF fuel benchmark.
+- `GET /api/dgca/route/{origin}/{destination}` — Monthly city-pair passenger trend and seasonal demand index.
+- `GET /api/dgca/carriers?airline=` — Carrier monthly passengers, PLF, and seat-km.
 
-**Example Response:**
-```json
-{
-  "index_date": "2026-09-15",
-  "apix_value": 108.4,
-  "routes_used": 8,
-  "computed_at": "2026-09-15T23:45:00",
-  "base_period": "2026-09",
-  "route_breakdown": [
-    {
-      "route": "DEL-BOM",
-      "name": "Delhi → Mumbai",
-      "weight": 12.4,
-      "base_fare": 3800,
-      "today_fare": 4120,
-      "route_index": 108.4,
-      "change_pct": 8.4
-    }
-  ]
-}
-```
+## 4. Calibrated Two-Stage ML Forecasting & Applied AI
+- `GET /api/ml/metrics` — Out-of-sample validation metrics for both trained models.
+- `GET /api/ml/predict/{origin}/{destination}?travel_date=YYYY-MM-DD` — 10-year DGCA demand pressure + Quantile (`P10/P50/P90`) fare curve & Buy/Wait guidance for any Indian airport pair.
+- `GET /api/ai/predict/{origin}/{destination}?travel_date=YYYY-MM-DD` — Combined ML + route analytics Buy-Now-vs-Wait Oracle.
+- `POST /api/ai/copilot` — Grounded Q&A aviation assistant.
+- `POST /api/ai/simulate` — ATF fuel, demand, and capacity shock CPI simulator.
 
----
-
-### 3. Index History
-
-```http
-GET /api/index/history?days=30
-```
-
-Returns daily APIx values for trend analysis.
-
-**Query Parameters:**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| days | integer | 30 | Number of days of history (max 365) |
-
-**Example Response:**
-```json
-{
-  "days": 30,
-  "count": 30,
-  "history": [
-    { "index_date": "2026-08-16", "apix_value": 98.2 },
-    { "index_date": "2026-08-17", "apix_value": 99.1 }
-  ],
-  "latest": { "index_date": "2026-09-15", "apix_value": 108.4 },
-  "earliest": { "index_date": "2026-08-16", "apix_value": 98.2 }
-}
-```
-
----
-
-### 4. Route Heatmap
-
-```http
-GET /api/routes
-```
-
-Returns all tracked routes with current fare and week-on-week change.
-Used for sector heatmap visualization.
-
-**Example Response:**
-```json
-{
-  "count": 8,
-  "updated_at": "2026-09-15T10:30:00",
-  "routes": [
-    {
-      "route": "DEL-BOM",
-      "name": "Delhi → Mumbai",
-      "weight": 12.4,
-      "avg_fare": 4120,
-      "prev_fare": 3980,
-      "change_pct": 3.5,
-      "trend": "up"
-    }
-  ]
-}
-```
-
----
-
-### 5. Route Detail
-
-```http
-GET /api/route/{origin}/{destination}
-```
-
-Returns detailed analysis for a single route including lead-time curve.
-
-**Path Parameters:**
-
-| Parameter | Example | Description |
-|---|---|---|
-| origin | DEL | IATA airport code |
-| destination | BOM | IATA airport code |
-
-**Example:** `GET /api/route/DEL/BOM`
-
-**Example Response:**
-```json
-{
-  "route": "DEL-BOM",
-  "name": "Delhi → Mumbai",
-  "weight": 12.4,
-  "lead_time_curve": [
-    { "advance_days": 1,  "avg_fare": 5200, "min_fare": 4100, "max_fare": 7800 },
-    { "advance_days": 7,  "avg_fare": 4120, "min_fare": 3400, "max_fare": 5600 },
-    { "advance_days": 15, "avg_fare": 3890, "min_fare": 3100, "max_fare": 5200 },
-    { "advance_days": 30, "avg_fare": 3650, "min_fare": 2900, "max_fare": 4800 },
-    { "advance_days": 45, "avg_fare": 3780, "min_fare": 3000, "max_fare": 5100 }
-  ],
-  "carrier_summary": [
-    { "carrier": "IndiGo",    "avg_fare": 3820, "count": 42 },
-    { "carrier": "Air India", "avg_fare": 4120, "count": 38 }
-  ],
-  "recent_count": 165
-}
-```
-
----
-
-### 6. Statistics
-
-```http
-GET /api/stats
-```
-
-Returns database statistics and tracked route list.
-
----
-
-## Error Responses
-
-| Status | Meaning |
-|---|---|
-| 200 | Success |
-| 404 | No data found — run scraper first |
-| 500 | Server error — check logs |
-
----
-
-## Integration Guide for NSO/RBI
-
-To integrate APIx into CPI computation:
-
-1. Call `/api/index/latest` daily after 12:00 AM IST
-2. Use `apix_value` field as the Transport sub-group input
-3. Use `route_breakdown` for route-level analysis
-4. Call `/api/index/history?days=90` for quarterly trend analysis
+## 5. National APIx Index & SaaS Operations
+- `GET /api/index/latest`, `GET /api/index/history?days=60`, `GET /api/backtest`, `GET /api/export/index.csv`
+- `GET/POST/DELETE /api/alerts`, `GET/POST /api/developer/keys`, `GET /api/system/health`, `WS /ws/live`

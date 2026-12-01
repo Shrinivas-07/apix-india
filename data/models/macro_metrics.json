@@ -1,0 +1,11 @@
+{
+  "model_name": "DGCA 10-Year Macro Route Demand Forecaster",
+  "training_rows": 128447,
+  "eval_train_rows": 103522,
+  "eval_test_rows": 24925,
+  "out_of_sample_period": "2025-01 to 2026-12",
+  "test_log_r2": 0.9242,
+  "test_mae_pax": 1325,
+  "test_mape_pct_ge1k": 16.75,
+  "routes_modeled": 2549
+}

@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-01T19:52:09.965859",
+  "run_at": "2026-12-01T22:44:17.100640",
   "source": "DGCA Monthly Traffic Statistics",
   "results": [
     {
@@ -84,9 +84,9 @@
     },
     {
       "month": "2026-09",
-      "our_apix": 112.47,
+      "our_apix": 112.52,
       "dgca_apix": 109.7,
-      "difference": 2.77,
+      "difference": 2.82,
       "routes": 8,
       "samples": 628,
       "data_origin": "measured_db",
@@ -96,84 +96,107 @@
   "route_validation": [
     {
       "route": "DEL-BOM",
-      "ourAvg": 7155,
+      "ourAvg": 7308,
       "dgcaAvg": 5497,
       "dgcaTotal": 6487,
-      "diff": 30.2,
+      "diff": 32.9,
       "weight": 12.4,
       "status": "DRIFT"
     },
     {
       "route": "DEL-BLR",
-      "ourAvg": 10709,
+      "ourAvg": 11024,
       "dgcaAvg": 4603,
       "dgcaTotal": 5432,
-      "diff": 132.7,
+      "diff": 139.5,
       "weight": 8.6,
       "status": "DRIFT"
     },
     {
       "route": "BOM-BLR",
-      "ourAvg": 5535,
+      "ourAvg": 5503,
       "dgcaAvg": 3588,
       "dgcaTotal": 4234,
-      "diff": 54.3,
+      "diff": 53.4,
       "weight": 6.2,
       "status": "DRIFT"
     },
     {
       "route": "DEL-CCU",
-      "ourAvg": 9151,
+      "ourAvg": 9492,
       "dgcaAvg": 4841,
       "dgcaTotal": 5712,
-      "diff": 89.0,
+      "diff": 96.1,
       "weight": 5.6,
       "status": "DRIFT"
     },
     {
       "route": "MAA-DEL",
-      "ourAvg": 10683,
+      "ourAvg": 10998,
       "dgcaAvg": 4603,
       "dgcaTotal": 5432,
-      "diff": 132.1,
+      "diff": 138.9,
       "weight": 5.2,
       "status": "DRIFT"
     },
     {
       "route": "BLR-HYD",
-      "ourAvg": 6901,
+      "ourAvg": 7704,
       "dgcaAvg": 2553,
       "dgcaTotal": 3012,
-      "diff": 170.3,
+      "diff": 201.8,
       "weight": 3.7,
       "status": "DRIFT"
     },
     {
       "route": "BOM-HYD",
-      "ourAvg": 5461,
+      "ourAvg": 5588,
       "dgcaAvg": 3042,
       "dgcaTotal": 3589,
-      "diff": 79.5,
+      "diff": 83.7,
       "weight": 3.3,
       "status": "DRIFT"
     },
     {
       "route": "CCU-BOM",
-      "ourAvg": 7310,
+      "ourAvg": 7632,
       "dgcaAvg": 4502,
       "dgcaTotal": 5312,
-      "diff": 62.4,
+      "diff": 69.5,
       "weight": 2.7,
       "status": "DRIFT"
     }
   ],
+  "ml_metrics": {
+    "macro_demand_model": {
+      "model_name": "DGCA 10-Year Macro Route Demand Forecaster",
+      "training_rows": 128447,
+      "eval_train_rows": 103522,
+      "eval_test_rows": 24925,
+      "out_of_sample_period": "2025-01 to 2026-12",
+      "test_log_r2": 0.9242,
+      "test_mae_pax": 1325,
+      "test_mape_pct_ge1k": 16.75,
+      "routes_modeled": 2549
+    },
+    "fare_quantile_model": {
+      "model_name": "APIx Hybrid Quantile Fare Predictor (Verified Live Fares + 10yr DGCA + ATF)",
+      "total_live_samples": 1182,
+      "cv_folds": 5,
+      "cv_mae_inr": 1059.6,
+      "cv_mape_pct": 12.28,
+      "p10_p90_coverage_pct": 70.5,
+      "routes_in_live_train": 21,
+      "trained_at": "2026-12-01T22:31:41.045747"
+    }
+  },
   "summary": {
     "months_evaluated": 9,
     "months_with_data": 9,
     "months_within_5pts": 8,
     "accuracy_pct": 89,
-    "mae_pts": 1.79,
-    "rmse_pts": 2.51,
-    "pearson_r": 0.9494
+    "mae_pts": 1.8,
+    "rmse_pts": 2.52,
+    "pearson_r": 0.9492
   }
 }

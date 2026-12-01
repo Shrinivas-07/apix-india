@@ -14,13 +14,16 @@ load_dotenv()
 @dataclass(frozen=True)
 class Settings:
     app_name: str = "FareSync APIx — India Aviation Intelligence"
-    version: str = "2.0.0"
+    version: str = "3.0.0"
 
     supabase_url: str = os.getenv("SUPABASE_URL", "").strip()
     supabase_anon_key: str = os.getenv("SUPABASE_KEY", "").strip()
     supabase_service_key: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
 
-    # Optional LLM enhancement keys (deterministic AI engine works without them)
+    # Optional external API upgrades (platform runs 100% free without these)
+    amadeus_client_id: str = os.getenv("AMADEUS_CLIENT_ID", "").strip()
+    amadeus_client_secret: str = os.getenv("AMADEUS_CLIENT_SECRET", "").strip()
+    data_gov_in_api_key: str = os.getenv("DATA_GOV_IN_API_KEY", "").strip()
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "").strip()
 
@@ -55,6 +58,10 @@ class Settings:
             and self.active_supabase_key
             and "your_supabase" not in self.supabase_url
         )
+
+    @property
+    def amadeus_enabled(self) -> bool:
+        return bool(self.amadeus_client_id and self.amadeus_client_secret)
 
 
 settings = Settings()

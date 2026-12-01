@@ -16,7 +16,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from backend.core.config import settings
-from backend.routers import ai_router, analytics_router, business_router, index_router, routes_router
+from backend.routers import (
+    ai_router,
+    airports_router,
+    analytics_router,
+    business_router,
+    government_router,
+    index_router,
+    ml_router,
+    routes_router,
+)
 from backend.services.analytics_service import compute_route_heatmap
 from backend.services.saas_service import rate_limiter, resolve_api_key
 from backend.services.supabase_client import fetch_all_raw_fares, get_latest_index_cloud
@@ -200,8 +209,11 @@ async def websocket_live(websocket: WebSocket):
         ws_manager.disconnect(websocket)
 
 
-app.include_router(index_router.router)
+app.include_router(airports_router.router)
 app.include_router(routes_router.router)
+app.include_router(index_router.router)
 app.include_router(analytics_router.router)
+app.include_router(government_router.router)
+app.include_router(ml_router.router)
 app.include_router(ai_router.router)
 app.include_router(business_router.router)
