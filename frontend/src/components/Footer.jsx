@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom"
 import { colors, fonts } from "../styles/theme"
-import { IconPlane } from "./Icons"
+import BrandLogo from "./BrandLogo"
 
 const SECTIONS = {
   "Traveller Tools": [
@@ -37,20 +37,7 @@ export default function Footer() {
         <div className="footer-grid" style={{ marginBottom: 36 }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-              <div
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 10,
-                  background: "linear-gradient(135deg, #0ea5e9, #0284c7)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "#fff",
-                }}
-              >
-                <IconPlane size={17} />
-              </div>
+              <BrandLogo size={36} />
               <div>
                 <div style={{ fontFamily: fonts.display, fontSize: 17, fontWeight: 800, color: colors.textPrimary }}>
                   FareSync APIx

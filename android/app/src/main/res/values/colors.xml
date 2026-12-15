@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="obsidian_bg">#060911</color>
+    <color name="obsidian_surface">#0D1424</color>
+    <color name="ic_launcher_bg">#060911</color>
+    <color name="sky_accent">#38BDF8</color>
+    <color name="emerald_accent">#10B981</color>
+    <color name="slate_text">#F1F5F9</color>
+    <color name="slate_muted">#94A3B8</color>
+    <color name="border_subtle">#1E293B</color>
+</resources>

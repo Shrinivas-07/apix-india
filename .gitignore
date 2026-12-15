@@ -8,3 +8,11 @@ data/*.db-wal
 data/*.db-shm
 frontend/dist/
 frontend/node_modules/
+
+# Android Gradle build & local SDK config
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.keystore
+*.jks

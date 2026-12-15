@@ -67,9 +67,9 @@ export default function AirportHub() {
         <input
           value={apQuery}
           onChange={(e) => setApQuery(e.target.value)}
-          placeholder="Jump to any Indian airport (AYJ, BOM, HGI, GOX)..."
+          placeholder="Search airport (AYJ, BOM, HGI)..."
           style={{
-            minWidth: 260,
+            width: "min(320px, 100%)",
             background: colors.bgSecondary,
             border: `1px solid ${colors.borderStrong}`,
             borderRadius: 10,

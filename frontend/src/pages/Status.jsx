@@ -68,6 +68,37 @@ export default function Status() {
               </div>
             </div>
           </GlassCard>
+
+          {typeof window !== "undefined" && window.FareSyncAndroid && (
+            <GlassCard style={{ marginTop: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                <div>
+                  <div style={{ fontFamily: fonts.display, fontSize: 15, fontWeight: 700, color: colors.textPrimary }}>
+                    Android Live Auto-Sync Engine
+                  </div>
+                  <div style={{ fontFamily: fonts.mono, fontSize: 11.5, color: colors.textMuted, marginTop: 4 }}>
+                    Active source: {window.FareSyncAndroid.getActiveSource?.() || "bundled"} · APK v{window.FareSyncAndroid.getAppVersion?.() || "3.0.0"}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => window.FareSyncAndroid.openSyncSettings()}
+                  style={{
+                    padding: "9px 14px",
+                    borderRadius: 10,
+                    background: "rgba(56, 189, 248, 0.14)",
+                    border: "1px solid rgba(56, 189, 248, 0.35)",
+                    color: colors.blue,
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  Configure Live Vercel URL
+                </button>
+              </div>
+            </GlassCard>
+          )}
         </>
       )}
     </div>

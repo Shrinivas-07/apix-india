@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FareSync APIx</string>
+    <string name="sync_dialog_title">Live Web Auto-Sync URL</string>
+    <string name="sync_dialog_hint">https://your-project.vercel.app</string>
+    <string name="sync_dialog_save">Connect Live</string>
+    <string name="sync_dialog_bundled">Use Bundled Offline Core</string>
+    <string name="offline_title">Connection interrupted</string>
+    <string name="offline_subtitle">Switching to built-in offline terminal or tap retry when back online.</string>
+    <string name="shortcut_search_short">Search Fares</string>
+    <string name="shortcut_dgca_short">10Y DGCA</string>
+    <string name="shortcut_sync_short">Live Sync URL</string>
+</resources>
