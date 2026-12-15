@@ -1,0 +1,1 @@
+import{J as e,h as t,m as n}from"./index-C4zDMsEW.js";var r=e();function i({label:e=`LIVE TELEMETRY`}){return(0,r.jsxs)(`div`,{style:t.liveBadge,children:[(0,r.jsx)(`span`,{className:`live-dot`,style:{background:n.green}}),e]})}export{i as t};

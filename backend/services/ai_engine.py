@@ -421,7 +421,7 @@ def _optional_llm_polish(user_query: str, grounded_json: Dict[str, Any]) -> Opti
     strictly grounded in the verified database JSON payload.
     """
     prompt = (
-        "You are the FareSync APIx Aviation Intelligence Copilot. Answer concisely in 3-5 bullet points "
+        "You are the FareSync Aviation Intelligence Copilot. Answer concisely in 3-5 bullet points "
         "using ONLY the verified metrics in the JSON below. Never invent numbers.\n\n"
         f"User question: {user_query}\n"
         f"Verified live data:\n{json.dumps(grounded_json, default=str)[:4500]}"
@@ -489,7 +489,7 @@ def run_copilot(query: str, context_route: Optional[str] = None) -> Dict[str, An
         sim = simulate_macro_shock(atf_change_pct=pct)
         answer = (
             f"If Aviation Turbine Fuel (ATF) rises **+{pct}%**, our elasticity model projects "
-            f"National APIx moving from **{sim['baseline_apix']}** to **{sim['projected_apix']}** "
+            f"FareSync Index moving from **{sim['baseline_apix']}** to **{sim['projected_apix']}** "
             f"(**{sim['apix_delta_pts']:+.2f} pts**, {sim['total_pct_impact']:+.2f}%), adding roughly "
             f"**{sim['estimated_cpi_impact_bps']:+.2f} bps** pressure to CPI-Transport.\n\n"
             + "\n".join(
@@ -502,7 +502,7 @@ def run_copilot(query: str, context_route: Optional[str] = None) -> Dict[str, An
             "intent": "macro_simulation",
             "answer": polished or answer,
             "highlights": [
-                {"label": "Projected APIx", "value": str(sim["projected_apix"])},
+                {"label": "Projected Index", "value": str(sim["projected_apix"])},
                 {"label": "Index Impact", "value": f"{sim['apix_delta_pts']:+.2f} pts"},
                 {"label": "CPI Pressure", "value": f"{sim['estimated_cpi_impact_bps']:+.2f} bps"},
             ],
@@ -510,7 +510,7 @@ def run_copilot(query: str, context_route: Optional[str] = None) -> Dict[str, An
             "suggested_route": None,
             "followups": [
                 "Simulate a 15% capacity cut across metro corridors",
-                "Why did APIx spike in the latest reading?",
+                "Why did the FareSync Index spike in the latest reading?",
                 "Which corridor is cheapest to fly right now?",
             ],
         }
@@ -555,7 +555,7 @@ def run_copilot(query: str, context_route: Optional[str] = None) -> Dict[str, An
                 "followups": [
                     f"Compare {orig}-{dest} vs DEL-BLR",
                     f"What happens to {orig}-{dest} if jet fuel jumps 10%?",
-                    "Show National APIx summary and anomalies",
+                    "Show FareSync Index summary and anomalies",
                 ],
             }
 
@@ -566,7 +566,7 @@ def run_copilot(query: str, context_route: Optional[str] = None) -> Dict[str, An
     best_dow = min(full["dow_pattern"], key=lambda d: d["factor"]) if full.get("dow_pattern") else None
     best_win = max(full["window_summary"], key=lambda w: w["saving_pct"]) if full.get("window_summary") else None
 
-    lines = [f"**{brief['headline']}** — APIx is **{brief['apix_value']:.2f}** ({brief['dod_pct']:+.2f}% DoD)."]
+    lines = [f"**{brief['headline']}** — FareSync Index is **{brief['apix_value']:.2f}** ({brief['dod_pct']:+.2f}% DoD)."]
     lines.extend(f"• {b}" for b in brief["bullets"])
     if best_dow:
         lines.append(
@@ -582,7 +582,7 @@ def run_copilot(query: str, context_route: Optional[str] = None) -> Dict[str, An
         "intent": "market_overview",
         "answer": polished or "\n".join(lines),
         "highlights": [
-            {"label": "National APIx", "value": f"{brief['apix_value']:.2f}"},
+            {"label": "FareSync Index", "value": f"{brief['apix_value']:.2f}"},
             {"label": "Daily Change", "value": f"{brief['dod_pct']:+.2f}%"},
             {"label": "Records Analysed", "value": f"{brief['records_analysed']:,}"},
         ],

@@ -51,7 +51,7 @@ function ChartTooltip({ active, payload, label }) {
     <div style={{ ...glass.strong, padding: "10px 14px", borderRadius: 12, minWidth: 155 }}>
       <div style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.textMuted, marginBottom: 4 }}>{label}</div>
       <div style={{ fontFamily: fonts.mono, fontSize: 18, fontWeight: 700, color: colors.textPrimary }}>
-        APIx {value?.toFixed(2)}
+        Fare Index {value?.toFixed(2)}
       </div>
       {delta && (
         <div style={{ fontFamily: fonts.mono, fontSize: 11, marginTop: 3, color: Number(delta) > 0 ? colors.red : colors.green }}>
@@ -313,7 +313,7 @@ export default function Home({ onOpenCopilot }) {
       {/* 6 KPI Stat Cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))", gap: 12, marginBottom: 24 }}>
         <StatCard
-          label="National APIx"
+          label="Fare Index"
           icon={<IconActivity size={13} />}
           value={loading ? "—" : <AnimatedNumber value={apix} decimals={2} />}
           sub={loading ? null : `${isUp ? "▲" : "▼"} ${Math.abs(apixDelta)} pts vs base 100`}
@@ -473,7 +473,7 @@ export default function Home({ onOpenCopilot }) {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16, flexWrap: "wrap", gap: 8 }}>
             <div>
               <div style={{ fontFamily: fonts.display, fontSize: 16, fontWeight: 700, color: colors.textPrimary }}>
-                National APIx — 30-Day Index Trajectory
+                FareSync National Index — 30-Day Trajectory
               </div>
               <div style={{ fontSize: 12, color: colors.textSecondary, marginTop: 2 }}>
                 Base period = 100 · T+7 consumer booking horizon

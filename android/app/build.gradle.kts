@@ -7,11 +7,11 @@ val liveWebUrl: String = (project.findProperty("FARESYNC_LIVE_URL") as String? ?
 val backendApiUrl: String = (project.findProperty("FARESYNC_API_URL") as String? ?: "https://apix-india-api.onrender.com").trim()
 
 android {
-    namespace = "com.faresync.apix"
+    namespace = "com.faresync.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.faresync.apix"
+        applicationId = "com.faresync.app"
         minSdk = 24
         targetSdk = 35
         versionCode = 300

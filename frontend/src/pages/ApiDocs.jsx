@@ -11,8 +11,8 @@ import { IconDownload, IconTerminal } from "../components/Icons"
 import { colors, fonts, glass } from "../styles/theme"
 
 const ENDPOINTS = [
-  { method: "GET",  path: "/api/index/latest",          desc: "Headline APIx value & DGCA route breakdown" },
-  { method: "GET",  path: "/api/index/history?days=30", desc: "Chronological APIx historical trend" },
+  { method: "GET",  path: "/api/index/latest",          desc: "Headline FareSync Index value & DGCA route breakdown" },
+  { method: "GET",  path: "/api/index/history?days=30", desc: "Chronological FareSync Index historical trend" },
   { method: "GET",  path: "/api/routes",                desc: "All 20 corridors with live averages & deltas" },
   { method: "GET",  path: "/api/route/DEL/BOM",         desc: "Elasticity curve, carriers, and 45d calendar" },
   { method: "GET",  path: "/api/ai/predict/DEL/BOM",    desc: "ML Buy-Now-vs-Wait verdict & P10/P50/P90 fan" },

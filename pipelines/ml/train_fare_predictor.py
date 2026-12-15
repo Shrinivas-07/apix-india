@@ -262,7 +262,7 @@ def train_fare_quantile_models() -> dict:
     joblib.dump(artifact, FARE_MODEL_PATH, compress=3)
 
     metrics = {
-        "model_name": "APIx Hybrid Quantile Fare Predictor (Verified Live Fares + 10yr DGCA + ATF)",
+        "model_name": "FareSync Hybrid Quantile Fare Predictor (Verified Live Fares + 10yr DGCA + ATF)",
         "total_live_samples": int(len(df)),
         "cv_folds": 5,
         "cv_mae_inr": round(mae, 1),

@@ -6,7 +6,7 @@ import { IconClose, IconSparkles } from "./Icons"
 
 const QUICK_PROMPTS = [
   "Should I buy DEL to BOM flights now or wait?",
-  "Why did National APIx change recently?",
+  "Why did the National Fare Index change recently?",
   "Which day of the week is cheapest to fly in India?",
   "Simulate a 12% ATF jet fuel price hike",
 ]
@@ -130,7 +130,7 @@ export default function CopilotModal({ open, onClose, contextRoute = null }) {
             </span>
             <div>
               <div style={{ fontFamily: fonts.display, fontSize: 15, fontWeight: 700, color: colors.textPrimary }}>
-                APIx Aviation Copilot
+                FareSync Aviation Copilot
               </div>
               <div style={{ fontFamily: fonts.mono, fontSize: 10, color: colors.textMuted }}>
                 TOOL-GROUNDED REALTIME INTELLIGENCE · ESC TO CLOSE

@@ -59,7 +59,7 @@ export default function Status() {
               <div>
                 <div style={{ color: colors.textMuted, fontSize: 10 }}>LATEST INDEX DATE</div>
                 <div style={{ color: colors.blue, marginTop: 4 }}>
-                  {health?.latest_index?.date} (APIx {health?.latest_index?.apix_value})
+                  {health?.latest_index?.date} (Index {health?.latest_index?.apix_value})
                 </div>
               </div>
               <div>

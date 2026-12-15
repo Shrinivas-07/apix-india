@@ -1,1 +1,1 @@
-"""APIx National Airfare CPI Calculation & Backtest Subpackage."""
+"""FareSync National Airfare CPI Calculation & Backtest Subpackage."""

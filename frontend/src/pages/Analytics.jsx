@@ -324,7 +324,7 @@ export default function Analytics() {
                   Macro CPI & ATF Jet Fuel Shock Simulator
                 </div>
                 <div style={{ fontSize: 12.5, color: colors.textSecondary, marginBottom: 18 }}>
-                  Stress-test National APIx & MoSPI CPI-Transport sensitivity to aviation fuel spikes, festive demand surges, and carrier capacity cuts.
+                  Stress-test FareSync National Index & MoSPI CPI-Transport sensitivity to aviation fuel spikes, festive demand surges, and carrier capacity cuts.
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -356,7 +356,7 @@ export default function Analytics() {
                 {simResult && (
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginTop: 22 }}>
                     <div style={{ ...glass.subtle, padding: 12, textAlign: "center" }}>
-                      <div style={{ fontFamily: fonts.mono, fontSize: 9, color: colors.textMuted }}>PROJECTED APIx</div>
+                      <div style={{ fontFamily: fonts.mono, fontSize: 9, color: colors.textMuted }}>PROJECTED INDEX</div>
                       <div style={{ fontFamily: fonts.mono, fontSize: 22, fontWeight: 700, color: colors.blue, marginTop: 4 }}>{simResult.projected_apix}</div>
                     </div>
                     <div style={{ ...glass.subtle, padding: 12, textAlign: "center" }}>

@@ -1,15 +1,15 @@
-# FareSync APIx India v3.0
+# FareSync India v3.0
 
-Real-time **All-India Airfare Price Index (APIx)**, **116+ Commercial Airport Hub Telemetry**, **10+ Year DGCA Aviation & Fuel Macro Explorer**, and **Calibrated ML Fare Intelligence Platform**.
+Real-time **All-India Airfare Price Index (FareSync)**, **116+ Commercial Airport Hub Telemetry**, **10+ Year DGCA Aviation & Fuel Macro Explorer**, and **Calibrated ML Fare Intelligence Platform**.
 
 ---
 
 ## Core Architecture
 
 ```text
-apix-india/
+faresync/
 ├── .github/workflows/
-│   ├── daily_scrape.yml         # Tiered daily flight scrape + APIx computation
+│   ├── daily_scrape.yml         # Tiered daily flight scrape + index computation
 │   └── monthly_govt_etl.yml     # Monthly OurAirports + DGCA + ATF ETL + ML retrain
 ├── supabase/migrations/
 │   ├── 001_production_schema.sql
@@ -30,7 +30,7 @@ apix-india/
 │   │       ├── google_flights.py# Expanded card DOM scraper (flight #, aircraft, CO2, stops)
 │   │       └── amadeus_api.py   # Optional Amadeus Self-Service GDS v2 client
 │   ├── index_engine/
-│   │   ├── calculate_index.py   # Weighted Laspeyres CPI APIx calculation engine
+│   │   ├── calculate_index.py   # Weighted Laspeyres CPI FareSync calculation engine
 │   │   └── backtest.py          # DGCA reconciliation + ML out-of-sample metrics reporter
 │   └── ml/
 │       ├── features.py          # Indian festival calendar & cyclic time features

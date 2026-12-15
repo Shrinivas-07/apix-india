@@ -80,7 +80,7 @@ jobs:
             python -m pipelines.scrapers.airport_hub_runner --tier "$TIER" --windows 1,7,15,30 --max-routes 16 --concurrency "$CONC"
           fi
 
-      - name: Compute APIx index & walk-forward backtest
+      - name: Compute FareSync index & walk-forward backtest
         run: |
           python -m pipelines.index_engine.calculate_index --days 3
           python -m pipelines.index_engine.backtest
@@ -95,7 +95,7 @@ jobs:
           summary_path = os.getenv('GITHUB_STEP_SUMMARY')
           if summary_path:
               with open(summary_path, 'a', encoding='utf-8') as f:
-                  f.write('## FareSync APIx Daily Pipeline Summary\n\n')
+                  f.write('## FareSync Daily Pipeline Summary\n\n')
                   f.write('| Metric | Value |\n|---|---|\n')
                   for k, v in stats.items():
                       f.write(f'| `{k}` | `{v}` |\n')

@@ -1,4 +1,4 @@
-"""Endpoints for National APIx index, history, anomalies, backtesting, and CSV export."""
+"""Endpoints for National FareSync index, history, anomalies, backtesting, and CSV export."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ router = APIRouter(prefix="/api", tags=["Index & Benchmarks"])
 
 @router.get("/index/latest")
 def get_latest_index():
-    """Returns the latest valid APIx reading with full route breakdown."""
+    """Returns the latest valid FareSync Index reading with full route breakdown."""
     data = get_latest_index_cloud()
     if not data:
         raise HTTPException(
@@ -54,7 +54,7 @@ def get_latest_index():
 
 @router.get("/index/history")
 def get_index_history(days: int = Query(default=30, ge=1, le=365)):
-    """Returns chronological APIx values for the requested day horizon."""
+    """Returns chronological FareSync Index values for the requested day horizon."""
     history = get_index_history_cloud(days=days) or []
     return {
         "days": days,
@@ -67,7 +67,7 @@ def get_index_history(days: int = Query(default=30, ge=1, le=365)):
 
 @router.get("/anomalies")
 def get_index_anomalies(days: int = Query(default=90, ge=7, le=365)):
-    """Returns statistical Z-score surge & cooling events detected on APIx."""
+    """Returns statistical Z-score surge & cooling events detected on FareSync Index."""
     anomalies = shared_cache.get_or_compute(
         f"ai:anomalies:{days}",
         lambda: detect_anomalies(days=days),
@@ -88,7 +88,7 @@ def get_backtest_validation():
 
 @router.get("/export/index.csv")
 def export_index_csv(days: int = Query(default=90, ge=1, le=365)):
-    """Exports historical APIx time-series as downloadable CSV for NSO/RBI workflows."""
+    """Exports historical FareSync Index time-series as downloadable CSV for NSO/RBI workflows."""
     rows = fetch_daily_index_all(days=days)
     buf = io.StringIO()
     writer = csv.writer(buf)
@@ -105,5 +105,5 @@ def export_index_csv(days: int = Query(default=90, ge=1, le=365)):
     return StreamingResponse(
         iter([buf.getvalue()]),
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=apix_india_index.csv"},
+        headers={"Content-Disposition": "attachment; filename=faresync_india_index.csv"},
     )
