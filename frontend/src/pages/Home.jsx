@@ -165,7 +165,8 @@ export default function Home({ onOpenCopilot }) {
                 fontSize: "clamp(28px, 4.4vw, 48px)",
                 fontWeight: 700,
                 letterSpacing: "-0.025em",
-                lineHeight: 1.08,
+                lineHeight: 1.24,
+                paddingBottom: "0.1em",
                 color: colors.textPrimary,
                 marginBottom: 12,
               }}

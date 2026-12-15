@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { NavLink, useNavigate } from "react-router-dom"
 import { fetchLiveStatus, fetchRoutes } from "../api"
 import { colors, fonts, glass } from "../styles/theme"
+import BrandLogo from "./BrandLogo"
 import {
   IconActivity,
   IconBell,
@@ -9,7 +10,6 @@ import {
   IconHome,
   IconMap,
   IconMenu,
-  IconPlane,
   IconSearch,
   IconSparkles,
 } from "./Icons"
@@ -64,6 +64,7 @@ export default function Navbar({ apix, onOpenCopilot }) {
           top: 0,
           left: 0,
           right: 0,
+          paddingTop: "env(safe-area-inset-top)",
           zIndex: 1000,
           background: "rgba(6, 9, 17, 0.90)",
           backdropFilter: "blur(20px)",
@@ -88,21 +89,7 @@ export default function Navbar({ apix, onOpenCopilot }) {
             onClick={() => navigate("/")}
             style={{ display: "flex", alignItems: "center", gap: 9, cursor: "pointer", flexShrink: 0 }}
           >
-            <div
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 9,
-                background: "linear-gradient(135deg, #0ea5e9, #0284c7)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#fff",
-                boxShadow: "0 4px 16px rgba(14, 165, 233, 0.35)",
-              }}
-            >
-              <IconPlane size={16} />
-            </div>
+            <BrandLogo size={34} />
             <div>
               <div
                 style={{
@@ -325,6 +312,29 @@ export default function Navbar({ apix, onOpenCopilot }) {
               {link.label}
             </NavLink>
           ))}
+          {typeof window !== "undefined" && window.FareSyncAndroid && (
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false)
+                window.FareSyncAndroid.openSyncSettings()
+              }}
+              style={{
+                marginTop: 6,
+                padding: "10px 14px",
+                borderRadius: 10,
+                fontSize: 13.5,
+                fontWeight: 700,
+                textAlign: "left",
+                color: colors.green,
+                background: "rgba(16, 185, 129, 0.12)",
+                border: "1px solid rgba(16, 185, 129, 0.28)",
+                cursor: "pointer",
+              }}
+            >
+              Live Web Auto-Sync URL (v{window.FareSyncAndroid.getAppVersion?.() || "3.0.0"})
+            </button>
+          )}
         </div>
       )}
 

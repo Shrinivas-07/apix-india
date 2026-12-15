@@ -54,9 +54,8 @@ export default function StatCard({
             color: colors.textPrimary,
             letterSpacing: "-0.04em",
             fontVariantNumeric: "tabular-nums",
-            lineHeight: 1.1,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
+            lineHeight: 1.26,
+            paddingBottom: 3,
             whiteSpace: "nowrap",
           }}
         >

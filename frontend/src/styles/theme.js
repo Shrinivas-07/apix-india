@@ -64,9 +64,9 @@ export const glass = {
 }
 
 export const text = {
-  hero:   { fontFamily: fonts.display, fontSize: "clamp(32px, 5vw, 56px)", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.04 },
-  h1:     { fontFamily: fonts.display, fontSize: "clamp(24px, 3.5vw, 34px)", fontWeight: 700, letterSpacing: "-0.02em" },
-  h2:     { fontFamily: fonts.display, fontSize: 22, fontWeight: 700, letterSpacing: "-0.015em" },
+  hero:   { fontFamily: fonts.display, fontSize: "clamp(32px, 5vw, 56px)", fontWeight: 800, letterSpacing: "-0.025em", lineHeight: 1.24, paddingBottom: "0.08em" },
+  h1:     { fontFamily: fonts.display, fontSize: "clamp(24px, 3.5vw, 34px)", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.26 },
+  h2:     { fontFamily: fonts.display, fontSize: 22, fontWeight: 700, letterSpacing: "-0.015em", lineHeight: 1.28 },
   h3:     { fontFamily: fonts.sans, fontSize: 16, fontWeight: 700, letterSpacing: "-0.01em" },
   body:   { fontFamily: fonts.sans, fontSize: 14, fontWeight: 400, lineHeight: 1.6 },
   small:  { fontFamily: fonts.sans, fontSize: 12, fontWeight: 400 },
