@@ -23,8 +23,8 @@ if ($LiveUrl) {
 }
 & .\android\gradlew.bat @gradleArgs
 
-Write-Host "[3/3] Publishing releases\FareSync-APIx-v3.apk..."
+Write-Host "[3/3] Publishing releases\FareSync-v3.apk..."
 New-Item -ItemType Directory -Force -Path "releases" | Out-Null
-Copy-Item "android\app\build\outputs\apk\debug\app-debug.apk" "releases\FareSync-APIx-v3.apk" -Force
-$info = Get-Item "releases\FareSync-APIx-v3.apk"
+Copy-Item "android\app\build\outputs\apk\debug\app-debug.apk" "releases\FareSync-v3.apk" -Force
+$info = Get-Item "releases\FareSync-v3.apk"
 Write-Host ("Done: {0} ({1:N2} MB)" -f $info.FullName, ($info.Length / 1MB))

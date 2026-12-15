@@ -112,7 +112,7 @@ export default function IndexPage() {
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
             <h1 style={{ fontFamily: fonts.display, fontSize: "clamp(24px, 4vw, 34px)", fontWeight: 800, color: colors.textPrimary, letterSpacing: "-0.02em" }}>
-              APIx National Price Index
+              FareSync National Price Index
             </h1>
             <LiveBadge label="LASPEYRES CPI" />
           </div>
@@ -168,7 +168,7 @@ export default function IndexPage() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
           <div>
             <div style={{ fontFamily: fonts.display, fontSize: 16, fontWeight: 700, color: colors.textPrimary }}>
-              APIx Historical Time-Series
+              FareSync Historical Time-Series
             </div>
             <div style={{ fontSize: 12, color: colors.textSecondary }}>Solid = selected range · Dashed = prior comparison period</div>
           </div>

@@ -1,1 +1,0 @@
-import{J as e,_ as t,v as n}from"./index-SSB63TRy.js";var r=e();function i({children:e,padding:i=22,radius:a=16,glow:o,style:s={},className:c=``,onClick:l}){return(0,r.jsx)(`div`,{className:`surface-card ${c}`,onClick:l,style:{...t.card,padding:i,borderRadius:a,boxShadow:o?`${n.card}, 0 0 36px ${o}`:n.card,cursor:l?`pointer`:`default`,...s},children:e})}export{i as t};

@@ -5,7 +5,7 @@ export default function BrandLogo({ size = 34, showGlow = true }) {
       height={size}
       viewBox="0 0 512 512"
       fill="none"
-      aria-label="FareSync APIx Logo"
+      aria-label="FareSync Logo"
       style={{
         display: "block",
         flexShrink: 0,

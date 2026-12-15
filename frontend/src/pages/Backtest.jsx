@@ -45,7 +45,7 @@ export default function Backtest() {
           ML Model Proof & DGCA Benchmark Validation
         </h1>
         <p style={{ fontSize: 13.5, color: colors.textSecondary }}>
-          Transparent out-of-sample cross-validation metrics for both trained ML models + APIx reconciliation against DGCA statistics.
+          Transparent out-of-sample cross-validation metrics for both trained ML models + FareSync index reconciliation against DGCA statistics.
         </p>
       </div>
 
@@ -140,7 +140,7 @@ export default function Backtest() {
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <GlassCard>
                 <div style={{ fontFamily: fonts.display, fontSize: 16, fontWeight: 700, color: colors.textPrimary, marginBottom: 14 }}>
-                  APIx vs DGCA Published Index Series
+                  FareSync Index vs DGCA Published Series
                 </div>
                 <ResponsiveContainer width="100%" height={280}>
                   <ComposedChart data={results} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
@@ -150,7 +150,7 @@ export default function Backtest() {
                     <Tooltip contentStyle={{ ...glass.strong, borderRadius: 12, border: "none" }} />
                     <Legend />
                     <ReferenceLine y={100} stroke={colors.textMuted} strokeDasharray="4 4" />
-                    <Area type="monotone" dataKey="our_apix" name="FareSync APIx" stroke={colors.blue} fill="rgba(56,189,248,0.18)" strokeWidth={2.5} />
+                    <Area type="monotone" dataKey="our_apix" name="FareSync Index" stroke={colors.blue} fill="rgba(56,189,248,0.18)" strokeWidth={2.5} />
                     <Line type="monotone" dataKey="dgca_apix" name="DGCA Reference" stroke={colors.amber} strokeDasharray="5 3" strokeWidth={2} />
                   </ComposedChart>
                 </ResponsiveContainer>
@@ -161,7 +161,7 @@ export default function Backtest() {
                   <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                     <thead>
                       <tr>
-                        {["Month", "APIx", "DGCA", "Diff", "Data Origin", "Status"].map((h) => (
+                        {["Month", "FareSync", "DGCA", "Diff", "Data Origin", "Status"].map((h) => (
                           <th key={h} style={{ padding: "10px 12px", textAlign: "left", fontFamily: fonts.mono, fontSize: 10, color: colors.textMuted, textTransform: "uppercase", borderBottom: `1px solid ${colors.border}` }}>
                             {h}
                           </th>
@@ -214,7 +214,7 @@ export default function Backtest() {
                 CPI Laspeyres Index & Indian Airport Statutory Fee Decomposition
               </div>
               <div style={{ background: "rgba(56,189,248,0.08)", border: "1px solid rgba(56,189,248,0.25)", borderRadius: 12, padding: 20, textAlign: "center", fontFamily: fonts.mono, fontSize: 18, color: colors.textPrimary, marginBottom: 18 }}>
-                APIx_t = Σ ( W_i × ( F_it / F_i0 ) × 100 )
+                FareSync_t = Σ ( W_i × ( F_it / F_i0 ) × 100 )
               </div>
               <div style={{ fontSize: 13.5, color: colors.textSecondary, lineHeight: 1.75 }}>
                 <p style={{ marginBottom: 10 }}>

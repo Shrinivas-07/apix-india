@@ -10,7 +10,7 @@ const SECTIONS = {
     { label: "Fare Drop Alerts", to: "/alerts" },
   ],
   "Institutional": [
-    { label: "National APIx Index", to: "/index" },
+    { label: "National Fare Index", to: "/index" },
     { label: "Market Intelligence", to: "/analytics" },
     { label: "DGCA Back-test", to: "/backtest" },
     { label: "System Health & SLA", to: "/status" },
@@ -40,7 +40,7 @@ export default function Footer() {
               <BrandLogo size={36} />
               <div>
                 <div style={{ fontFamily: fonts.display, fontSize: 17, fontWeight: 800, color: colors.textPrimary }}>
-                  FareSync APIx
+                  FareSync
                 </div>
                 <div style={{ fontFamily: fonts.mono, fontSize: 9, color: colors.textMuted, letterSpacing: "0.08em" }}>
                   REAL-TIME AVIATION ECONOMICS
@@ -108,7 +108,7 @@ export default function Footer() {
             color: colors.textMuted,
           }}
         >
-          <span>© 2026 FareSync APIx India · Built for MoSPI · NSO · RBI & Indian Travellers</span>
+          <span>© 2026 FareSync India · Built for MoSPI · NSO · RBI & Indian Travellers</span>
           <span>FastAPI · Supabase · React · Playwright ETL</span>
         </div>
       </div>

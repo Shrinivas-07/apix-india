@@ -1,1 +1,1 @@
-"""APIx India v3 Data, Scraping, Index, and ML Pipelines."""
+"""FareSync India v3 Data, Scraping, Index, and ML Pipelines."""

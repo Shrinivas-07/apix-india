@@ -203,7 +203,7 @@ async def run_batch(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="APIx All-India Airport Hub & Route Flight Scraper")
+    parser = argparse.ArgumentParser(description="FareSync All-India Airport Hub & Route Flight Scraper")
     parser.add_argument("--airport", help="Origin hub IATA code (e.g. DEL, BOM, BLR, GOX)")
     parser.add_argument("--origin", help="Explicit origin IATA code")
     parser.add_argument("--dest", help="Explicit destination IATA code")

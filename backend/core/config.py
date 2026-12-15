@@ -13,7 +13,7 @@ load_dotenv()
 
 @dataclass(frozen=True)
 class Settings:
-    app_name: str = "FareSync APIx — India Aviation Intelligence"
+    app_name: str = "FareSync — India Aviation Intelligence"
     version: str = "3.0.0"
 
     supabase_url: str = os.getenv("SUPABASE_URL", "").strip()

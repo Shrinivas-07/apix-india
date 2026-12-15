@@ -20,7 +20,7 @@ const PRIMARY_LINKS = [
   { to: "/airport/DEL", label: "Airports" },
   { to: "/routes",      label: "Corridors" },
   { to: "/dgca",        label: "Govt 10Y" },
-  { to: "/index",       label: "APIx" },
+  { to: "/index",       label: "Index" },
   { to: "/analytics",   label: "Analytics" },
   { to: "/backtest",    label: "ML & Proof" },
   { to: "/alerts",      label: "Alerts" },
@@ -101,7 +101,7 @@ export default function Navbar({ apix, onOpenCopilot }) {
                   whiteSpace: "nowrap",
                 }}
               >
-                FareSync <span style={{ color: colors.blue }}>APIx</span>
+                Fare<span style={{ color: colors.blue }}>Sync</span>
               </div>
               <div
                 className="desktop-only"
@@ -359,7 +359,7 @@ export default function Navbar({ apix, onOpenCopilot }) {
           { to: "/",       label: "Home",    icon: <IconHome size={18} /> },
           { to: "/search", label: "Search",  icon: <IconSearch size={18} /> },
           { to: "/routes", label: "Routes",  icon: <IconMap size={18} /> },
-          { to: "/index",  label: "APIx",    icon: <IconActivity size={18} /> },
+          { to: "/index",  label: "Index",   icon: <IconActivity size={18} /> },
           { to: "/alerts", label: "Alerts",  icon: <IconBell size={18} /> },
         ].map((tab) => (
           <NavLink

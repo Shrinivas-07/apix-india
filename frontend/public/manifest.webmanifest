@@ -1,6 +1,6 @@
 {
-  "name": "FareSync APIx — India Aviation Intelligence",
-  "short_name": "FareSync APIx",
+  "name": "FareSync — India Aviation Intelligence",
+  "short_name": "FareSync",
   "description": "Real-time All-India Airfare Price Index, 116+ Airport Hubs, DGCA 10-Year Analytics & AI Fare Predictor.",
   "start_url": "/",
   "display": "standalone",

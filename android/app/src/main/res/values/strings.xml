@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FareSync APIx</string>
+    <string name="app_name">FareSync</string>
     <string name="sync_dialog_title">Live Web Auto-Sync URL</string>
     <string name="sync_dialog_hint">https://your-project.vercel.app</string>
     <string name="sync_dialog_save">Connect Live</string>

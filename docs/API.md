@@ -1,4 +1,4 @@
-# FareSync APIx v3.0 — REST & WebSocket API Reference
+# FareSync v3.0 — REST & WebSocket API Reference
 
 Base URL (local): `http://127.0.0.1:8000`
 
@@ -26,6 +26,6 @@ Base URL (local): `http://127.0.0.1:8000`
 - `POST /api/ai/copilot` — Grounded Q&A aviation assistant.
 - `POST /api/ai/simulate` — ATF fuel, demand, and capacity shock CPI simulator.
 
-## 5. National APIx Index & SaaS Operations
+## 5. National FareSync Index & SaaS Operations
 - `GET /api/index/latest`, `GET /api/index/history?days=60`, `GET /api/backtest`, `GET /api/export/index.csv`
 - `GET/POST/DELETE /api/alerts`, `GET/POST /api/developer/keys`, `GET /api/system/health`, `WS /ws/live`

@@ -7,8 +7,8 @@
         android:shortcutShortLabel="@string/shortcut_search_short">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.faresync.apix"
-            android:targetClass="com.faresync.apix.MainActivity"
+            android:targetPackage="com.faresync.app"
+            android:targetClass="com.faresync.app.MainActivity"
             android:data="faresync://app/search" />
     </shortcut>
     <shortcut
@@ -18,8 +18,8 @@
         android:shortcutShortLabel="@string/shortcut_dgca_short">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.faresync.apix"
-            android:targetClass="com.faresync.apix.MainActivity"
+            android:targetPackage="com.faresync.app"
+            android:targetClass="com.faresync.app.MainActivity"
             android:data="faresync://app/dgca" />
     </shortcut>
     <shortcut
@@ -29,8 +29,8 @@
         android:shortcutShortLabel="@string/shortcut_sync_short">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.faresync.apix"
-            android:targetClass="com.faresync.apix.MainActivity"
+            android:targetPackage="com.faresync.app"
+            android:targetClass="com.faresync.app.MainActivity"
             android:data="faresync://app/sync-settings" />
     </shortcut>
 </shortcuts>

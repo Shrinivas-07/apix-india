@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FareSyncAPIx"
+rootProject.name = "FareSync"
 include(":app")

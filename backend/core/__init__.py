@@ -1,1 +1,1 @@
-"""Core configuration and infrastructure utilities for the APIx platform."""
+"""Core configuration and infrastructure utilities for the FareSync platform."""
